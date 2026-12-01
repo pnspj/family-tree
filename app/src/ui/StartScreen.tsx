@@ -1,8 +1,12 @@
+import { LogoCards } from './Logo';
+
 // Shown while the family is empty: create the first person, try the sample, or load a JSON file.
 export function StartScreen(props: { onNew: () => void; onSample: () => void; onImport: () => void; onAbout: () => void }) {
   return (
     <div class="start">
-      <h1>かけいず</h1>
+      <h1>
+        <LogoCards />
+      </h1>
       <p>家族や親戚のつながりを、図にして見てみよう。</p>
       <div class="start-actions">
         <button type="button" class="primary" onClick={props.onNew}>
