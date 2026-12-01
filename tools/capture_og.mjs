@@ -30,7 +30,7 @@ await p.waitForTimeout(500);
 const tree = (await p.locator('.stage').screenshot()).toString('base64');
 await ctx.close();
 
-// 2. Title and tagline over the tree.
+// 2. Logo, catchphrase and lead (the same words as the about page's hero), beside the tree.
 const card = await b.newPage({ viewport: { width: 1200, height: 630 } });
 await card.setContent(`<!doctype html><meta charset="utf-8">
 <style>
@@ -39,14 +39,14 @@ await card.setContent(`<!doctype html><meta charset="utf-8">
   .text { padding: 64px 0 0 64px; display: flex; flex-direction: column; gap: 30px; }
   .logo-cards { display: block; width: 340px; height: auto; overflow: visible; }
   .logo-cards text { fill: #fff; font-size: 30px; font-weight: 800; }
-  p { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.55; }
-  small { font-size: 23px; color: #6f6760; line-height: 1.6; }
+  p { margin: 0; font-size: 40px; font-weight: 800; line-height: 1.5; color: #e07a2f; }
+  small { font-size: 24px; line-height: 1.65; }
   .tree { background: url(data:image/png;base64,${tree}) center / cover; border-left: 6px solid #e07a2f; }
 </style>
 <div class="text">
   ${logo}
-  <p>家族・親戚の<br>つながりを<br>楽しく学べる家系図</p>
-  <small>ブラウザだけで動き、<br>データは外に送りません</small>
+  <p>さわってわかる、<br>家族のつながり</p>
+  <small>お子さまが家族や親戚の<br>関係を学べる、<br>インタラクティブな家系図です。</small>
 </div>
 <div class="tree"></div>`);
 await card.screenshot({ path: pub('og.png') });
