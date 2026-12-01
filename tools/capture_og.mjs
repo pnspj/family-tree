@@ -1,4 +1,5 @@
-// Captures the link-preview image (app/public/og.png, 1200x630) from the sample family and renders
+// Captures the link-preview image (app/public/og.png, 1200x630) from the app's logo and the sample
+// family, and renders
 // the home-screen icon (app/public/apple-touch-icon.png, 180x180) from the favicon.
 // Needs the dev server (cd app && npx vite --port 5200) and Playwright (npm i -D playwright, npx playwright install chromium).
 // Usage: node tools/capture_og.mjs [base-url]
@@ -21,6 +22,8 @@ const version = legal.match(/TERMS_VERSION = '([^']+)'/)[1];
 await ctx.addInitScript((v) => localStorage.setItem('family-tree:consent', JSON.stringify({ version: v, at: '' })), version);
 const p = await ctx.newPage();
 await p.goto(base);
+// The large logo (ui/Logo.tsx) as drawn on the start screen.
+const logo = await p.locator('.logo-cards').evaluate((el) => el.outerHTML);
 await p.getByRole('button', { name: 'サンプルの家族で試す' }).click();
 await p.getByRole('button', { name: 'ふりがな' }).click();
 await p.waitForTimeout(500);
@@ -33,15 +36,15 @@ await card.setContent(`<!doctype html><meta charset="utf-8">
 <style>
   body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #fbf8f3; color: #2b2724;
          font-family: ${font}; display: grid; grid-template-columns: 470px 1fr; }
-  .text { padding: 70px 0 0 64px; display: flex; flex-direction: column; gap: 26px; }
-  .logo { display: flex; align-items: center; gap: 16px; font-size: 66px; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; }
-  .logo svg { width: 76px; height: 76px; flex: none; }
+  .text { padding: 64px 0 0 64px; display: flex; flex-direction: column; gap: 30px; }
+  .logo-cards { display: block; width: 340px; height: auto; overflow: visible; }
+  .logo-cards text { fill: #fff; font-size: 30px; font-weight: 800; }
   p { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.55; }
   small { font-size: 23px; color: #6f6760; line-height: 1.6; }
   .tree { background: url(data:image/png;base64,${tree}) center / cover; border-left: 6px solid #e07a2f; }
 </style>
 <div class="text">
-  <div class="logo">${favicon}かけいず</div>
+  ${logo}
   <p>家族・親戚の<br>つながりを<br>楽しく学べる家系図</p>
   <small>ブラウザだけで動き、<br>データは外に送りません</small>
 </div>
