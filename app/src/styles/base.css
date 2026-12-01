@@ -56,7 +56,8 @@ button.icon { border: none; font-size: 1.5rem; line-height: 1; padding: 0.2em 0.
 .danger-text { color: var(--danger); }
 /* ---- logo (ui/Logo.tsx) ---- */
 .logo-cards { display: block; width: min(15rem, 70vw); height: auto; margin: 0 auto; overflow: visible; }
-.logo-cards text { fill: #fff; font-size: 30px; font-weight: 800; }
+/* No letter spacing (inherited from the h1): it adds space after the glyph and pulls it off centre. */
+.logo-cards text { fill: #fff; font-size: 30px; font-weight: 800; letter-spacing: 0; }
 .logo-mark { display: inline-flex; align-items: center; gap: 0.35em; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.06em; white-space: nowrap; }
 .logo-mark svg { width: 1.4em; height: 1.4em; flex: none; }
 /* The name only fits beside the toolbar's controls on wide screens; elsewhere the icon stands alone. */
