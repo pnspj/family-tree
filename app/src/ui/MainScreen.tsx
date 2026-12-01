@@ -3,6 +3,7 @@ import type { FamilyFile } from '../core/types';
 import type { BoolPref, ViewPrefs } from '../prefs';
 import type { Action } from './appState';
 import { AppMenu, type MenuDialog } from './AppMenu';
+import { LogoMark } from './Logo';
 import { MaskControls, ScriptSwitch } from './controls';
 import { isKana, personName } from './display';
 import { countHidden, hiddenParts, type Masks, type Reveal } from './masks';
@@ -60,6 +61,7 @@ export function MainScreen(props: {
   return (
     <div class="app">
       <header class="toolbar">
+        <LogoMark />
         <div class="seg" role="group" aria-label="モード">
           {MODES.map(([m, label]) => (
             <button type="button" key={m} class={mode === m ? 'on' : ''} onClick={() => props.onMode(m)}>

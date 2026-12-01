@@ -3,6 +3,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { GUIDE_URL, PRIVACY_URL, TERMS_URL } from '../legal';
 import { AboutPage } from './About';
+import { LogoCards } from './Logo';
 
 export function ConsentScreen({ renewed, onAgree }: { renewed: boolean; onAgree: () => void }) {
   const [showAbout, setShowAbout] = useState(!renewed);
@@ -12,7 +13,9 @@ export function ConsentScreen({ renewed, onAgree }: { renewed: boolean; onAgree:
   if (!showAbout)
     return (
       <div class="consent">
-        <h1>かけいず</h1>
+        <h1>
+          <LogoCards />
+        </h1>
         {card}
         <button type="button" class="link-button" onClick={() => setShowAbout(true)}>
           このアプリについて

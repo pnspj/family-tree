@@ -9,6 +9,7 @@ import { MaskControls, ScriptSwitch } from './controls';
 import { isKana, personName } from './display';
 import { countHidden, hiddenParts, masksFor, NO_REVEAL, tapCard, type View } from './masks';
 import { Ruby } from './Ruby';
+import { LogoCards } from './Logo';
 import { TreeContent, useTreeModel } from './TreeDrawing';
 // Captured from the sample family by tools/capture_form.mjs.
 import personFormShot from '../assets/person-form.png';
@@ -67,7 +68,9 @@ export function AboutPage(props: {
   return (
     <div class="about">
       <header class="about-hero">
-        <h1>かけいず</h1>
+        <h1>
+          <LogoCards />
+        </h1>
         <p class="about-catch">さわってわかる、家族のつながり</p>
         <p class="about-lead">お子さまが家族や親戚の関係を学べる、インタラクティブな家系図です。</p>
         <div class="about-action">{props.action}</div>
