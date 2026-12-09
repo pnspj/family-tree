@@ -13,14 +13,38 @@ import { LogoCards } from './Logo';
 import { TreeContent, useTreeModel } from './TreeDrawing';
 // Captured from the sample family by tools/capture_form.mjs.
 import personFormShot from '../assets/person-form.png';
+import artKin from '../assets/about-kin.webp';
+import artMake from '../assets/about-make.webp';
+import artPrivacy from '../assets/about-privacy.webp';
 
 const PAD = 16;
 
 /** The page's three sections, one per age group, in the order children grow into them. */
 const STAGES = [
-  { id: 'about-kin', age: '未就学児〜小学校低学年', what: '見て、さわって、呼び方を覚える', title: 'タップで変わる続柄' },
-  { id: 'about-make', age: '小学校中学年〜', what: '自分で入力して、家族を広げる', title: '我が家の家系図づくり' },
-  { id: 'about-privacy', age: '小学校高学年〜', what: 'データの扱い方と、守り方を知る', title: '個人情報のしくみと守り方' },
+  {
+    id: 'about-kin',
+    age: '未就学児〜小学校低学年',
+    what: '見て、さわって、呼び方を覚える',
+    title: 'タップで変わる続柄',
+    art: artKin,
+    alt: '男の子がタブレットの家系図を指さし、おばあちゃんとお母さんが笑顔で見ているイラスト',
+  },
+  {
+    id: 'about-make',
+    age: '小学校中学年〜',
+    what: '自分で入力して、家族を広げる',
+    title: '我が家の家系図づくり',
+    art: artMake,
+    alt: '女の子がノートパソコンで家系図を作り、お父さんが見守っているイラスト',
+  },
+  {
+    id: 'about-privacy',
+    age: '小学校高学年〜',
+    what: 'データの扱い方と、守り方を知る',
+    title: '個人情報のしくみと守り方',
+    art: artPrivacy,
+    alt: '鍵のついた盾をはさんで、男の子と女の子が話しているイラスト',
+  },
 ] as const;
 type StageId = (typeof STAGES)[number]['id'];
 
@@ -32,6 +56,17 @@ function AgeNote(props: { id: StageId }) {
       <span class="about-age-badge">めやす：{st.age}</span>
       <span>{st.what}</span>
     </p>
+  );
+}
+
+/** A section's opening: its illustration beside its bullet points (stacked on narrow screens). */
+function StageIntro(props: { id: StageId; children: ComponentChildren }) {
+  const st = STAGES.find((x) => x.id === props.id)!;
+  return (
+    <div class="about-intro">
+      <img class="about-art" src={st.art} alt={st.alt} loading="lazy" />
+      {props.children}
+    </div>
   );
 }
 
@@ -85,12 +120,14 @@ export function AboutPage(props: {
           タップで変わる続柄
         </h2>
         <AgeNote id="about-kin" />
-        <ul class="about-points">
-          <li>タップ（クリック）した人を「本人」にして、続柄の表示が切り替わります。</li>
-          <li>名前や続柄は、かんたんなひらがなでも表示できます。呼び方はご家庭に合わせて変えられます。</li>
-          <li>名前や続柄を隠して、クイズで遊ぶこともできます。</li>
-          <li>印刷して、名前や続柄を空欄にした書きこみプリントにもできます。</li>
-        </ul>
+        <StageIntro id="about-kin">
+          <ul class="about-points">
+            <li>タップ（クリック）した人を「本人」にして、続柄の表示が切り替わります。</li>
+            <li>名前や続柄は、かんたんなひらがなでも表示できます。呼び方はご家庭に合わせて変えられます。</li>
+            <li>名前や続柄を隠して、クイズで遊ぶこともできます。</li>
+            <li>印刷して、名前や続柄を空欄にした書きこみプリントにもできます。</li>
+          </ul>
+        </StageIntro>
         <KinshipDemo />
       </section>
 
@@ -101,12 +138,14 @@ export function AboutPage(props: {
           我が家の家系図
         </h2>
         <AgeNote id="about-make" />
-        <ul class="about-points">
-          <li>直感的な編集画面で、つなげるように次々と家族を加えていけます。</li>
-          <li>旧姓や呼び名、男女以外の性別なども、柔軟に入力できます。</li>
-          <li>必須の入力項目はありません。名前と生まれた年だけでも、十分に学べる家系図ができます。</li>
-          <li>よみを入れておくと、ひらがな表示で小さい子も読めます。上の子が作って、下の子が遊ぶこともできます。</li>
-        </ul>
+        <StageIntro id="about-make">
+          <ul class="about-points">
+            <li>直感的な編集画面で、つなげるように次々と家族を加えていけます。</li>
+            <li>旧姓や呼び名、男女以外の性別なども、柔軟に入力できます。</li>
+            <li>必須の入力項目はありません。名前と生まれた年だけでも、十分に学べる家系図ができます。</li>
+            <li>よみを入れておくと、ひらがな表示で小さい子も読めます。上の子が作って、下の子が遊ぶこともできます。</li>
+          </ul>
+        </StageIntro>
         <figure class="about-fig about-shot">
           <img
             src={personFormShot}
@@ -124,16 +163,18 @@ export function AboutPage(props: {
           しくみを学んで、しっかり守ろう
         </h2>
         <AgeNote id="about-privacy" />
-        <ul class="about-points">
-          <li>家系図のデータは、お使いの端末のブラウザの中だけに保存し、外部へは送信しません。</li>
-          <li>
-            「
-            <a href={GUIDE_URL} target="_blank" rel="noopener">
-              仕組みと注意
-            </a>
-            」のページは、ふりがなと図付きで、お子さまと一緒に読めます。アプリの仕組みと個人情報の扱いを、親子で学べます。
-          </li>
-        </ul>
+        <StageIntro id="about-privacy">
+          <ul class="about-points">
+            <li>家系図のデータは、お使いの端末のブラウザの中だけに保存し、外部へは送信しません。</li>
+            <li>
+              「
+              <a href={GUIDE_URL} target="_blank" rel="noopener">
+                仕組みと注意
+              </a>
+              」のページは、ふりがなと図付きで、お子さまと一緒に読めます。アプリの仕組みと個人情報の扱いを、親子で学べます。
+            </li>
+          </ul>
+        </StageIntro>
         <PrivacyFigure />
       </section>
 

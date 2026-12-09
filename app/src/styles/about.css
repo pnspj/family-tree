@@ -77,3 +77,12 @@ svg.tree.demo-tree { width: 100%; min-width: 560px; height: auto; cursor: defaul
 .consent-checks { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
 .consent-checks .check { display: flex; gap: 0.5em; align-items: flex-start; cursor: pointer; font-weight: 700; }
 .consent-checks input { width: 1.2em; height: 1.2em; margin-top: 0.25em; flex: none; accent-color: var(--accent); }
+
+/* ---- section illustrations (assets/about-*.webp), beside the points on wide screens ---- */
+.about-intro { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem 1.4rem; align-items: center; margin-bottom: 1.2rem; }
+.about-intro .about-points { margin: 0; }
+.about-art { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--border); border-radius: 16px; }
+@media (max-width: 720px) {
+  .about-intro { grid-template-columns: 1fr; }
+  .about-art { max-width: 480px; margin: 0 auto; }
+}
