@@ -447,13 +447,13 @@ html = f'''<!doctype html>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <meta name="theme-color" content="#fbf8f3" />
-<meta name="description" content="家系図アプリ「かけいず」の仕組みと、家族の個人情報を守るための注意を、図とふりがな付きで説明します。子供と一緒に読めます。" />
+<meta name="description" content="家系図アプリ「かけいず」の仕組みと、家族の個人情報を守るための注意を、図とふりがな付きで説明します。お子さまと一緒に読めます。" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="かけいず" />
 <meta property="og:locale" content="ja_JP" />
 <meta property="og:url" content="{SITE_URL}guide.html" />
 <meta property="og:title" content="かけいずの仕組みと個人情報の注意" />
-<meta property="og:description" content="家系図アプリ「かけいず」の仕組みと、家族の個人情報を守るための注意を、図とふりがな付きで説明します。子供と一緒に読めます。" />
+<meta property="og:description" content="家系図アプリ「かけいず」の仕組みと、家族の個人情報を守るための注意を、図とふりがな付きで説明します。お子さまと一緒に読めます。" />
 <meta property="og:image" content="{SITE_URL}og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <title>かけいずの仕組みと個人情報の注意</title>
