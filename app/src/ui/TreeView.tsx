@@ -20,7 +20,7 @@ interface Props {
 }
 
 export const PAD = 40;
-export const MIN_READABLE_SCALE = 0.55;
+export const MIN_READABLE_SCALE = 0.42;
 
 export function TreeView({ file, prefs, hidden, cardClass, onCardClick, fitRequest, focusRequest }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -45,9 +45,9 @@ export function TreeView({ file, prefs, hidden, cardClass, onCardClick, fitReque
   }, []);
 
   const fitView = () => {
-    const svg = svgRef.current!;
+    const svg = svgRef.current; // null when a resize is reported while the screen is closing
     const z = zoomRef.current;
-    if (!z || !layout.width) return;
+    if (!svg || !z || !layout.width) return;
     const { width, height } = svg.getBoundingClientRect();
     const k = Math.min(width / (layout.width + PAD * 2), height / (layout.height + PAD * 2), 1.2);
     const egoCard = layout.cards.find((c) => c.id === file.settings.egoId);

@@ -30,6 +30,8 @@
 .toolbar .spacer { flex: 1; }
 .mode-hint { margin: 0; padding: 0.35rem 1rem; font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
 .ego strong { color: var(--text); }
+/* Shown while trying the sample before consent. */
+.trial-bar { margin: 0; padding: 0.4rem 1rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; font-size: 0.85rem; }
 @media (max-width: 520px) {
   /* Two rows: mode + menu, then script + fit. */
   .toolbar { gap: 0.5rem 0.4rem; padding-inline: 0.75rem; font-size: 0.95rem; justify-content: space-between; }
@@ -38,7 +40,7 @@
   .toolbar .seg ~ .seg { order: 2; }
   .toolbar .fit-all { order: 3; }
   .toolbar .menu-wrap { order: 1; }
-  .mode-hint { padding-inline: 0.75rem; }
+  .mode-hint, .trial-bar { padding-inline: 0.75rem; }
 }
 
 @media (max-width: 380px) {

@@ -31,7 +31,7 @@ function modeHint(mode: Mode, kana: boolean, flipping: boolean, masking: boolean
   if (masking) return 'だれかな？ カードを おして こたえを みてみよう。もう いちど おすと、その ひとから みた よびかたに かわるよ';
   if (flipping) return kana ? 'かくすものを えらんでね' : '隠すものを選んでください';
   if (mode === 'quiz')
-    return kana ? 'もんだいに こたえてね。きじゅんを かえるときは「みる」で カードを おしてね' : '問題に答えましょう。基準の人を変えるときは「みる」でカードを押します';
+    return kana ? 'きじゅんを かえるときは「みる」で カードを おしてね' : '基準の人を変えるときは「みる」でカードを押します';
   return kana ? 'カードを おすと、その ひとから みた よびかたに かわるよ' : 'カードを押すと、その人から見た続柄に切り替わります';
 }
 
@@ -51,7 +51,10 @@ export function MainScreen(props: {
   focus: { id: string } | null;
   dispatch: (a: Action) => void;
   menuButton: { current: HTMLButtonElement | null };
+  onEditPerson: (id: string) => void;
   onMenuDialog: (d: MenuDialog) => void;
+  /** Given while trying the sample before consent: leaves it to make one's own family. */
+  onMakeOwn?: () => void;
   onStartOver: () => void;
   onHelp: () => void;
   onAbout: () => void;
@@ -65,7 +68,7 @@ export function MainScreen(props: {
   const toggle = (k: BoolPref) => props.onPrefs({ [k]: !prefs[k] });
 
   const onCardClick = (id: string) => {
-    if (mode === 'edit') dispatch({ type: 'openDialog', dialog: { kind: 'edit', id } });
+    if (mode === 'edit') props.onEditPerson(id);
     else if (asking) quiz.answerCard(id);
     else dispatch({ type: 'tapCard', id, masks });
   };
@@ -96,6 +99,14 @@ export function MainScreen(props: {
           onAbout={props.onAbout}
         />
       </header>
+      {props.onMakeOwn && (
+        <p class="trial-bar">
+          見本の家族（保存されません）
+          <button type="button" class="small" onClick={props.onMakeOwn}>
+            自分の家系図を作る
+          </button>
+        </p>
+      )}
       <p class="mode-hint">
         <span class="ego">
           {kana ? 'きじゅん' : '基準'}：<strong>{ego ? <Ruby text={personName(ego, prefs) || '（なまえなし）'} /> : '—'}</strong>

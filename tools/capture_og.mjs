@@ -17,7 +17,7 @@ const b = await chromium.launch();
 
 // 1. The sample family in view mode with furigana (fictional people only).
 const ctx = await b.newContext({ viewport: { width: 1100, height: 720 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
-// Skip the consent screen in this throwaway browser profile.
+// Skip the about page and the consent in this throwaway browser profile.
 const version = legal.match(/TERMS_VERSION = '([^']+)'/)[1];
 await ctx.addInitScript((v) => localStorage.setItem('family-tree:consent', JSON.stringify({ version: v, at: '' })), version);
 const p = await ctx.newPage();

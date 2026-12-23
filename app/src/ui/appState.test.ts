@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as ops from '../core/ops';
-import { largeSampleFile } from '../core/sample';
+import { largeSampleFile, sampleFile } from '../core/sample';
+import type { FamilyFile } from '../core/types';
 import { appReducer, initialState, type Action, type AppState } from './appState';
 import { NO_REVEAL } from './masks';
 
@@ -19,6 +20,19 @@ describe('appReducer', () => {
     expect(s.file!.settings.egoId).toBe(p.id);
     expect(s.dialog).toBeNull();
     expect(s.focus).toEqual({ id: p.id });
+  });
+
+  it('goes on with the trial family on consent when nothing is stored', () => {
+    const trial = run(initialState, { type: 'replace', file: sampleFile() });
+    expect(run(trial, { type: 'consented', stored: undefined }).file).toBe(trial.file);
+    expect(run(trial, { type: 'consented', stored: ops.emptyFile() }).file).toBe(trial.file);
+    expect(run(initialState, { type: 'consented', stored: undefined }).file).toBeNull();
+  });
+
+  it('never lets the trial family replace a stored one on consent', () => {
+    const stored = { ...ops.emptyFile(), persons: [{ id: 'me', givenName: '自分' }] } as FamilyFile;
+    const trial = run(initialState, { type: 'replace', file: sampleFile() });
+    expect(run(trial, { type: 'consented', stored }).file).toBe(stored);
   });
 
   it('adds a relative from the dialog and focuses the new card', () => {

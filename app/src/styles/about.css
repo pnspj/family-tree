@@ -1,6 +1,6 @@
-/* "About this app" page with its live demo and figures, and the consent card / screen. */
+/* "About this app" page with its live demo and figures, and the consent dialog / screen. */
 .about { max-width: 880px; margin: 0 auto; padding: calc(2.5rem + env(safe-area-inset-top, 0px)) 1rem calc(3rem + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 2.5rem; }
-.about a, .consent-card a { color: var(--link); font-weight: 700; }
+.about a, .consent-form a { color: var(--link); font-weight: 700; }
 .about-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
 .about-hero h1 { font-size: 2.6rem; margin: 0; letter-spacing: 0.1em; }
 .about-catch { margin: 0; font-size: clamp(1.4rem, 4.5vw, 2rem); font-weight: 800; color: var(--accent); line-height: 1.4; }
@@ -24,8 +24,6 @@
 .about-points { margin: 0 0 1.2rem; padding-left: 1.3em; line-height: 1.85; }
 .about-points li { margin: 0.2rem 0; }
 .about-footer { display: flex; flex-direction: column; align-items: center; }
-.about-footer .consent-card { width: 100%; scroll-margin-top: 1rem; }
-.about-back { display: flex; justify-content: center; }
 .about-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.4rem; margin: -1rem 0 0; font-size: 0.9rem; }
 
 /* ---- live demo ---- */
@@ -69,16 +67,18 @@ svg.tree.demo-tree { width: 100%; min-width: 560px; height: auto; cursor: defaul
 .fig-no-x { stroke: var(--danger); stroke-width: 3; }
 
 /* ---- consent ---- */
-/* Compact screen shown after a terms update. */
+/* The card and screen are shown after a terms update; the form is also used in the dialog. */
 .consent { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: calc(2rem + env(safe-area-inset-top, 0px)) 1rem 3rem; gap: 0.8rem; }
 .consent h1 { font-size: 2.4rem; margin: 0; letter-spacing: 0.1em; }
 .consent-card { width: min(720px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.2rem 1.4rem; box-shadow: var(--shadow-card); }
 .consent-card h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
 .consent-points { padding-left: 1.2em; line-height: 1.8; font-size: 0.95rem; }
 .consent-points li { margin: 0.3rem 0; }
-.consent-checks { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
-.consent-checks .check { display: flex; gap: 0.5em; align-items: flex-start; cursor: pointer; font-weight: 700; }
-.consent-checks input { width: 1.2em; height: 1.2em; margin-top: 0.25em; flex: none; accent-color: var(--accent); }
+.consent-form > p { margin: 0; line-height: 1.7; }
+.consent-check { display: flex; gap: 0.5em; align-items: flex-start; margin: 1rem 0 0.4rem; font-weight: 700; }
+.consent-form .hint { margin-bottom: 1rem; }
+.consent-check label { cursor: pointer; }
+.consent-check input { width: 1.2em; height: 1.2em; margin-top: 0.25em; flex: none; accent-color: var(--accent); }
 
 /* ---- section illustrations (assets/about-*.webp), beside the points on wide screens ---- */
 .about-intro { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem 1.4rem; align-items: center; margin-bottom: 1.2rem; }

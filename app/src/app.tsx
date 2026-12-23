@@ -1,14 +1,16 @@
-// Top level: consent -> about page -> loading -> start screen or tree screen, plus the dialogs.
+// Top level: about page -> loading -> start screen or tree screen, plus the dialogs. Agreement to the
+// terms is asked when someone starts entering their own data; until then the sample is a trial.
 import { useReducer, useRef, useState } from 'preact/hooks';
 import * as ops from './core/ops';
 import { sampleFile } from './core/sample';
 import type { FamilyFile } from './core/types';
 import { hasCurrentConsent, loadConsent, requestPersistentStorage, saveConsent } from './legal';
-import { downloadJson } from './storage';
+import { savePrefs } from './prefs';
+import { downloadJson, loadFile } from './storage';
 import { AboutPage } from './ui/About';
 import type { MenuDialog } from './ui/AppMenu';
 import { appReducer, initialState } from './ui/appState';
-import { ConsentScreen } from './ui/Consent';
+import { ConsentDialog, RenewedConsentScreen } from './ui/Consent';
 import { Toast } from './ui/controls';
 import { ExportDialog, ImportDialog } from './ui/DataDialogs';
 import { useHashPage, usePrefs, useStoredFile } from './ui/hooks';
@@ -26,6 +28,7 @@ import { StartScreen } from './ui/StartScreen';
 /** Modal dialogs other than the person dialog; at most one is open. */
 type Overlay =
   | { kind: MenuDialog }
+  | { kind: 'consent'; action: () => void }
   | { kind: 'confirm'; message: string; action: () => void }
   | { kind: 'importErrors'; errors: string[] };
 
@@ -34,12 +37,13 @@ const EMPTY = ops.emptyFile();
 const dialogKey = (d: DialogState) => (d.kind === 'edit' ? `edit-${d.id}` : `add-${d.relation}-${d.baseId ?? ''}-${d.unionId ?? ''}`);
 
 export function App() {
-  // Terms / privacy consent by an adult, required before anything else (asked again when the terms change).
-  // Nothing touches storage before it.
+  // Terms / privacy consent by an adult, required before entering one's own data (asked again when the
+  // terms change). Nothing is stored before it.
   const [consented, setConsented] = useState(hasCurrentConsent);
+  const [started, setStarted] = useState(consented); // past the about page that opens a first visit
   const about = useHashPage('about');
   const help = useHashPage('help');
-  const [prefs, updatePrefs] = usePrefs();
+  const [prefs, updatePrefs] = usePrefs(consented);
   const [state, dispatch] = useReducer(appReducer, initialState);
   const [mode, setMode] = useState<Mode>('view');
   const [quizStyle, setQuizStyle] = useState<QuizStyle>('ask');
@@ -52,34 +56,62 @@ export function App() {
 
   useStoredFile(file, consented, (f) => dispatch({ type: 'loaded', file: f }), () => notify('ブラウザに保存できませんでした'));
 
-  if (!consented)
-    return (
-      <ConsentScreen
-        renewed={!!loadConsent()}
-        onAgree={() => {
-          saveConsent();
-          requestPersistentStorage();
-          setConsented(true);
-        }}
-      />
-    );
+  const agree = async (action?: () => void) => {
+    saveConsent();
+    requestPersistentStorage();
+    savePrefs(prefs);
+    const stored = await loadFile();
+    dispatch({ type: 'consented', stored });
+    setConsented(true);
+    setStarted(true);
+    // A family is still here (only the consent record was lost, or the terms changed): show it
+    // rather than let the action replace it.
+    if (!stored?.persons.length) action?.();
+    else if (action) {
+      setMode('view');
+      notify('このブラウザに保存されていた家系図を開きました');
+    }
+  };
+  /** Runs an action that leads to entering one's own data, asking for consent first when needed. */
+  const withConsent = (action: () => void) => {
+    if (consented) action();
+    else setOverlay({ kind: 'consent', action });
+  };
+
+  if (!consented && loadConsent()) return <RenewedConsentScreen onAgree={() => agree()} />;
   const backButton = (onClick: () => void) => (
     <button type="button" class="primary about-start" onClick={onClick}>
       かけいずに戻る
     </button>
   );
   if (help.open) return <HelpPage back={backButton(help.close)} />;
+  if (!started) {
+    const start = (
+      <button
+        type="button"
+        class="primary about-start"
+        onClick={() => {
+          setStarted(true);
+          if (about.open) about.close();
+        }}
+      >
+        はじめる
+      </button>
+    );
+    return <AboutPage action={start} footer={start} />;
+  }
   if (about.open) {
     const back = backButton(about.close);
-    return <AboutPage action={back} footer={<div class="about-back">{back}</div>} />;
+    return <AboutPage action={back} footer={back} />;
   }
-  if (file === undefined) return <div class="loading">読み込み中…</div>;
+  if (consented && file === undefined) return <div class="loading">読み込み中…</div>;
 
   const current = file ?? EMPTY;
   const replace = (f: FamilyFile) => dispatch({ type: 'replace', file: f });
-  /** Replacing a family that has people asks first. */
+  const startFirstPerson = () => dispatch({ type: 'openDialog', dialog: { kind: 'add', relation: 'first' } });
+  /** Replacing a family that has people asks first (not in the trial: nothing there is kept). */
   const guardReplace = (action: () => void) => {
-    if (current.persons.length) setOverlay({ kind: 'confirm', message: 'いまの家系図は消えて置き換わります。先に「JSONで書き出す」で保存しておくと安心です。', action });
+    if (consented && current.persons.length) setOverlay({ kind: 'confirm', message: 'いまの家系図は消えて置き換わります。先に「JSONで書き出す」で保存しておくと安心です。', action });
     else action();
   };
   const closeOverlay = () => setOverlay(null);
@@ -120,16 +152,30 @@ export function App() {
       focus={state.focus}
       dispatch={dispatch}
       menuButton={menuButton}
-      onMenuDialog={(kind) => setOverlay({ kind })}
+      onEditPerson={(id) => withConsent(() => dispatch({ type: 'openDialog', dialog: { kind: 'edit', id } }))}
+      onMenuDialog={(kind) => {
+        const open = () => setOverlay({ kind });
+        if (kind === 'labels' || kind === 'import') withConsent(open);
+        else open();
+      }}
+      onMakeOwn={
+        consented
+          ? undefined
+          : () =>
+              withConsent(() => {
+                replace(ops.emptyFile());
+                startFirstPerson();
+              })
+      }
       onStartOver={() => guardReplace(() => replace(ops.emptyFile()))}
       onHelp={help.show}
       onAbout={about.show}
     />
   ) : (
     <StartScreen
-      onNew={() => dispatch({ type: 'openDialog', dialog: { kind: 'add', relation: 'first' } })}
+      onNew={() => withConsent(startFirstPerson)}
       onSample={() => replace(sampleFile())}
-      onImport={() => setOverlay({ kind: 'import' })}
+      onImport={() => withConsent(() => setOverlay({ kind: 'import' }))}
       onHelp={help.show}
       onAbout={about.show}
     />
@@ -157,6 +203,15 @@ export function App() {
           onLinkSpouse={(a, b) => dispatch({ type: 'edit', run: (f) => ops.linkSpouses(f, a, b), notice: '婚姻関係を結びました' })}
         />
       )}
+      {overlay?.kind === 'consent' && (
+        <ConsentDialog
+          onAgree={() => {
+            closeOverlay();
+            agree(overlay.action);
+          }}
+          onClose={closeOverlay}
+        />
+      )}
       {overlay?.kind === 'labels' && (
         <LabelSettings
           overrides={current.settings.labelOverrides}
@@ -176,7 +231,7 @@ export function App() {
       )}
       {overlay?.kind === 'sample' && (
         <SampleDialog
-          replacing={current.persons.length > 0}
+          replacing={consented && current.persons.length > 0}
           onOpen={(f) => {
             replace(f);
             closeMenuDialog();

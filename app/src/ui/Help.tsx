@@ -1,8 +1,9 @@
-// "使い方" page: how to add people, switch the viewpoint, and move or show the family tree.
+// "使い方" page: how to add people, switch the viewpoint, and show or pass on the family tree.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
 import { sampleFile } from '../core/sample';
 import type { FamilyFile } from '../core/types';
+import { GUIDE_URL } from '../legal';
 import { DEFAULT_PREFS } from '../prefs';
 import { TreeContent, useTreeModel } from './TreeDrawing';
 // Captured from the sample family by tools/capture_form.mjs.
@@ -68,19 +69,25 @@ export function HelpPage({ back }: { back: ComponentChildren }) {
       </section>
 
       <section class="about-sec" aria-labelledby="help-share">
-        <h2 id="help-share">家族に見せる・別の端末に移す</h2>
-        <h3>家族に見せる</h3>
-        <p>画面をそのまま見せるか、「メニュー」の「印刷・画像で保存…」で紙に印刷します。</p>
-        <h3>自分の別の端末に移す</h3>
+        <h2 id="help-share">家族に見せる・渡す</h2>
+        <h3>見せる・画像で渡す</h3>
+        <p>画面をいっしょに見るほか、「メニュー」の「印刷・画像で保存…」で、紙に印刷したり、画像にして送ったりできます。</p>
+        <h3>家系図のデータを渡す・別の端末に移す</h3>
         <ol class="about-points">
           <li>「メニュー」の「JSONで書き出す…」で、家系図のファイルを保存します。</li>
-          <li>そのファイルを、自分の別の端末に移します。</li>
-          <li>移した先でかけいずを開き、「JSONファイルを読み込む」で選びます。</li>
+          <li>そのファイルを家族に送るか、自分の別の端末に移します。</li>
+          <li>受け取った端末でかけいずを開き、「JSONファイルを読み込む」で選びます。</li>
         </ol>
-        <p class="help-note">書き出したファイルには家族の個人情報がそのまま入っています。家族や親戚であっても、ほかの人には渡せない約束です。</p>
+        <p class="help-note">
+          渡したい相手だけに送り、インターネットには載せないでください。くわしくは「
+          <a href={`${GUIDE_URL}#share`} target="_blank" rel="noopener">
+            仕組みと注意
+          </a>
+          」へ。
+        </p>
       </section>
 
-      <div class="about-back">{back}</div>
+      <div class="about-footer">{back}</div>
     </div>
   );
 }

@@ -107,11 +107,8 @@
 .caution-title { margin: 0 0 0.3rem; font-size: 1.3rem; font-weight: 900; color: #a15c00; }
 .caution p { margin: 0; line-height: 1.8; font-size: 1.05rem; }
 .caution .guide-link { margin-top: 0.6rem; font-size: 0.95rem; }
-.caution a, .adult-note a { color: var(--link); font-weight: 700; }
-.adult-note { margin-bottom: 1rem; font-size: 0.9rem; }
-.adult-note summary { cursor: pointer; font-weight: 700; }
-.adult-note ul { margin: 0.5rem 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 0.3rem; }
-.adult-note ul ul { margin-top: 0.3rem; }
+.caution a { color: var(--link); font-weight: 700; }
+.adult-note { margin: 0 0 1rem; font-size: 0.9rem; }
 .agree { display: flex; gap: 0.5em; align-items: center; cursor: pointer; font-weight: 700; margin: 0.8rem 0; }
 
 /* ---- sample chooser ---- */
