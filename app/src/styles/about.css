@@ -5,6 +5,8 @@
 .about-hero h1 { font-size: 2.6rem; margin: 0; letter-spacing: 0.1em; }
 .about-catch { margin: 0; font-size: clamp(1.4rem, 4.5vw, 2rem); font-weight: 800; color: var(--accent); line-height: 1.4; }
 .about-lead { margin: 0; font-size: 1.05rem; line-height: 1.8; max-width: 34em; }
+.about-trust { margin: 0; font-size: 0.85rem; line-height: 1.7; color: var(--muted); }
+.about-trust span { display: inline-block; }
 .about-action { margin-top: 0.6rem; }
 .about-start { padding: 0.8em 3em; font-size: 1.15rem; border-radius: 999px; }
 .about-sec h2 { margin: 0 0 0.8rem; font-size: clamp(1.25rem, 3.6vw, 1.6rem); line-height: 1.5; padding-left: 0.7rem; border-left: 6px solid var(--accent); }
