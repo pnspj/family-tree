@@ -19,7 +19,7 @@ export function StartScreen(props: { onNew: () => void; onSample: () => void; on
           JSONファイルを読み込む
         </button>
       </div>
-      <p class="hint">データはこのブラウザの中だけに保存されます。</p>
+      <p class="hint">データはこのブラウザーの中だけに保存されます。</p>
       <div class="start-links">
         <button type="button" class="link-button" onClick={props.onHelp}>
           使い方

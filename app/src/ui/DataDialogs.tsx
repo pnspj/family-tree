@@ -75,7 +75,7 @@ export function ImportDialog(props: { existingCount: number; onExportCurrent: ()
       </div>
       {props.existingCount > 0 && (
         <div class="confirm">
-          <p>このブラウザにはいま家系図（{props.existingCount}人）があります。読み込むと丸ごと置き換わり、元に戻せません。</p>
+          <p>このブラウザーにはいま家系図（{props.existingCount}人）があります。読み込むと丸ごと置き換わり、元に戻せません。</p>
           <button type="button" onClick={props.onExportCurrent}>
             いまの家系図を先に書き出す
           </button>

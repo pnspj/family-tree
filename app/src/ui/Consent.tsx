@@ -59,7 +59,7 @@ function ConsentForm({ renewed, onAgree }: { renewed?: boolean; onAgree: () => v
     <div class="consent-form">
       <p>{renewed ? `おもな変更：${TERMS_CHANGE}改めて同意をお願いします。` : '自分の家系図を作る前に、ご確認ください。'}</p>
       <ul class="consent-points">
-        <li>データはこのブラウザの中だけに保存されます。消えることもあるので、ときどき控えを保存してください。</li>
+        <li>データはこのブラウザーの中だけに保存されます。消えることもあるので、ときどき控えを保存してください。</li>
         <li>家族・親族への受け渡しは想定内の使い方です。公開やSNSへの投稿はおすすめしません。</li>
         <li>お子さまが使うときは、保護者の方が見守ってください。</li>
       </ul>

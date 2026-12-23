@@ -54,7 +54,7 @@ export function App() {
   const notify = (text: string) => dispatch({ type: 'notify', text });
   const quiz = useQuiz(file ?? EMPTY, prefs, mode === 'quiz' && quizStyle === 'ask' && !!file?.persons.length);
 
-  useStoredFile(file, consented, (f) => dispatch({ type: 'loaded', file: f }), () => notify('ブラウザに保存できませんでした'));
+  useStoredFile(file, consented, (f) => dispatch({ type: 'loaded', file: f }), () => notify('ブラウザーに保存できませんでした'));
 
   const agree = async (action?: () => void) => {
     saveConsent();
@@ -69,7 +69,7 @@ export function App() {
     if (!stored?.persons.length) action?.();
     else if (action) {
       setMode('view');
-      notify('このブラウザに保存されていた家系図を開きました');
+      notify('このブラウザーに保存されていた家系図を開きました');
     }
   };
   /** Runs an action that leads to entering one's own data, asking for consent first when needed. */
