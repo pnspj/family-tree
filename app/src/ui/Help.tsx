@@ -41,10 +41,10 @@ export function HelpPage({ back }: { back: ComponentChildren }) {
   useEffect(() => window.scrollTo(0, 0), []);
   return (
     <div class="about help">
-      <h1>使い方</h1>
+      <h1>かけいずの使い方</h1>
 
       <section class="about-sec" aria-labelledby="help-add">
-        <h2 id="help-add">人を追加する</h2>
+        <h2 id="help-add">家族を追加する</h2>
         <ol class="about-points">
           <li>画面の上の「へんしゅう」を押します。</li>
           <li>もう登録してある人のカードを押します。</li>
