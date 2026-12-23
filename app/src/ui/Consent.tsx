@@ -2,7 +2,7 @@
 // entering their own data (the sample needs no agreement). After a terms update, people who agreed
 // to an earlier version are asked on a screen of its own before their family is shown.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { GUIDE_URL, PRIVACY_URL, TERMS_URL } from '../legal';
+import { GUIDE_URL, PRIVACY_URL, TERMS_CHANGE, TERMS_URL } from '../legal';
 import { AboutPage } from './About';
 import { LogoCards } from './Logo';
 import { Modal } from './Modal';
@@ -57,16 +57,13 @@ function ConsentForm({ renewed, onAgree }: { renewed?: boolean; onAgree: () => v
   );
   return (
     <div class="consent-form">
-      <p>{renewed ? '内容が改定されたため、改めて同意をお願いします。' : '自分の家系図を作る前に、ご確認ください。'}</p>
+      <p>{renewed ? `おもな変更：${TERMS_CHANGE}改めて同意をお願いします。` : '自分の家系図を作る前に、ご確認ください。'}</p>
       <ul class="consent-points">
-        <li>家系図のデータは、この端末のブラウザの中だけに保存されます。運営者はデータを受け取りません。</li>
-        <li>
-          書き出したファイルは、<strong>ご自身が管理する端末の間の移動と控えのためだけ</strong>に使えます。<strong>ご家族・ご親族を含め、ほかの人に渡すことは禁止</strong>しています。
-        </li>
-        <li>入力する親族の情報は、その方々の個人情報です。本人の意向に配慮して扱ってください。</li>
-        <li>データはブラウザの削除などで消えることがあります。控えの書き出しをおすすめします。続柄の表示は公的な用途には使えません。</li>
-        <li>お子さまが使うときは、保護者の方が見守ってください。詳しくは「{link(GUIDE_URL, '仕組みと注意')}」のページでお子さまと一緒に確認できます。</li>
+        <li>データはこのブラウザの中だけに保存されます。消えることもあるので、ときどき控えを保存してください。</li>
+        <li>家族・親族への受け渡しは想定内の使い方です。公開やSNSへの投稿はおすすめしません。</li>
+        <li>お子さまが使うときは、保護者の方が見守ってください。</li>
       </ul>
+      <p>くわしい注意は「{link(GUIDE_URL, '仕組みと注意')}」にまとめています。お子さまと一緒に読めます。</p>
       <div class="consent-check">
         <input id="consent-agree" type="checkbox" checked={agreed} onChange={() => setAgreed(!agreed)} />
         <label for="consent-agree">
