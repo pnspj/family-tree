@@ -188,13 +188,12 @@ export function AboutPage(props: {
         <AgeNote id="about-privacy" />
         <StageIntro id="about-privacy">
           <ul class="about-points">
-            <li>家系図のデータは、お使いの端末のブラウザの中だけに保存し、外部へは送信しません。</li>
             <li>
               「
               <a href={GUIDE_URL} target="_blank" rel="noopener">
                 仕組みと注意
               </a>
-              」のページは、ふりがなと図付きで、お子さまと一緒に読めます。アプリの仕組みと個人情報の扱いを、親子で学べます。
+              」のページは、ふりがなと図付きで、お子さまと一緒に読めます。データがどこに保存されるのか、家族に渡すときに何に気をつけるのかを、親子で学べます。
             </li>
           </ul>
         </StageIntro>
