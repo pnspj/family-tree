@@ -5,6 +5,9 @@
 .about-hero h1 { font-size: 2.6rem; margin: 0; letter-spacing: 0.1em; }
 .about-catch { margin: 0; font-size: clamp(1.4rem, 4.5vw, 2rem); font-weight: 800; color: var(--accent); line-height: 1.4; }
 .about-lead { margin: 0; font-size: 1.05rem; line-height: 1.8; max-width: 34em; }
+/* Phrase chunks (spans in About.tsx) wrap as units, so lines break between
+   phrases instead of mid-phrase on narrow screens. Same trick as .about-trust. */
+.about-catch span, .about-lead span { display: inline-block; }
 .about-trust { margin: 0; font-size: 0.85rem; line-height: 1.7; color: var(--muted); }
 .about-trust span { display: inline-block; }
 .about-action { margin-top: 0.6rem; }
