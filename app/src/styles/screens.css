@@ -30,6 +30,8 @@
 .ego { color: var(--muted); }
 .ego strong { color: var(--text); }
 .mode-hint { margin: 0; padding: 0.35rem 1rem; font-size: 0.85rem; color: var(--muted); }
+/* Shown while trying the sample before consent. */
+.trial-bar { margin: 0; padding: 0.4rem 1rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; font-size: 0.85rem; }
 @media (max-width: 520px) {
   .toolbar { gap: 0.5rem; padding-inline: 0.75rem; }
   .ego { order: 10; width: 100%; }
