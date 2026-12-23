@@ -52,22 +52,21 @@ type StageId = (typeof STAGES)[number]['id'];
  * The reassurance a first-time visitor needs before typing family data, stated up front
  * (matching the privacy policy summary) instead of only in the privacy section below.
  */
-function TrustBadges() {
+function TrustNote() {
   const go = (e: Event) => {
     e.preventDefault();
     document.getElementById('about-privacy')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   return (
-    <div class="about-trust">
-      <ul class="about-badges" aria-label="安心のしくみ">
-        <li>✓ 登録不要</li>
-        <li>✓ データはこの端末だけ</li>
-        <li>✓ サーバー送信なし</li>
-      </ul>
-      <a class="about-trust-link" href="#about-privacy" onClick={go}>
-        データの守り方をくわしく
-      </a>
-    </div>
+    <p class="about-trust">
+      <span>登録・インストール不要。</span>
+      <span>
+        データはこのブラウザの中だけに保存されます。
+        <a href="#about-privacy" aria-label="データの守り方の詳細" onClick={go}>
+          詳細
+        </a>
+      </span>
+    </p>
   );
 }
 
@@ -131,7 +130,7 @@ export function AboutPage(props: {
         </h1>
         <p class="about-catch">さわってわかる、家族のつながり</p>
         <p class="about-lead">お子さまが家族や親戚の関係を学べる、インタラクティブな家系図です。</p>
-        <TrustBadges />
+        <TrustNote />
         <div class="about-action">{props.action}</div>
       </header>
 
