@@ -16,7 +16,7 @@ import {
   wouldSplit,
   type OpResult,
 } from './ops';
-import { sampleFile } from './sample';
+import { largeSampleFile } from './sample';
 import type { FamilyFile } from './types';
 
 const ok = (r: OpResult) => {
@@ -73,7 +73,7 @@ describe('building a tree', () => {
   });
 
   it('keeps childOf when updating and normalizes fields', () => {
-    const f = sampleFile();
+    const f = largeSampleFile();
     const r = ok(updatePerson(f, 'ren', { givenName: ' 蓮 ', familyName: '', death: { y: 2100 }, deceased: true }));
     const p = person(r.file, 'ren');
     expect(p.childOf).toBe('u_kenichi2');
@@ -86,14 +86,14 @@ describe('building a tree', () => {
 
 describe('deleting', () => {
   it('detects when deletion splits the tree', () => {
-    const f = sampleFile();
+    const f = largeSampleFile();
     expect(wouldSplit(f, 'kenichi')).toBe(true); // connects 山田 and 鈴木 sides
     expect(wouldSplit(f, 'aoi')).toBe(false);
     expect(wouldSplit(f, 'misaki')).toBe(true); // only link to 鈴木家
   });
 
   it('removes the person, empties the slot and cleans up unions', () => {
-    const f = sampleFile();
+    const f = largeSampleFile();
     const r = ok(deletePerson(f, 'naomi'));
     expect(r.file.unions.find((u) => u.id === 'u_kenichi1')!.partners).toEqual(['kenichi', null]); // takuya keeps a parent
     const r2 = ok(deletePerson(r.file, 'takuya'));
@@ -102,17 +102,17 @@ describe('deleting', () => {
   });
 
   it('moves ego when the ego is deleted', () => {
-    const r = ok(deletePerson(sampleFile(), 'ren'));
+    const r = ok(deletePerson(largeSampleFile(), 'ren'));
     expect(r.file.settings.egoId).toBeDefined();
     expect(r.file.settings.egoId).not.toBe('ren');
   });
 });
 
 describe('validation and import', () => {
-  it('accepts the sample', () => expect(validate(sampleFile())).toEqual([]));
+  it('accepts the sample', () => expect(validate(largeSampleFile())).toEqual([]));
 
   it('detects cycles, bad references, too many unions and bad dates', () => {
-    const f = sampleFile();
+    const f = largeSampleFile();
     const cyc = { ...f, persons: f.persons.map((p) => (p.id === 'ichiro' ? { ...p, childOf: 'u_kenichi2' } : p)) };
     expect(validate(cyc).join()).toContain('循環');
     const bad = { ...f, unions: [...f.unions, { id: 'x', partners: ['ghost', null] as [string, null], status: 'current' as const }] };
@@ -127,7 +127,7 @@ describe('validation and import', () => {
   });
 
   it('round-trips through JSON and rejects foreign files', () => {
-    const f = sampleFile();
+    const f = largeSampleFile();
     const r = parseFamilyFile(JSON.stringify(f));
     expect(r.ok && r.file).toEqual(f);
     expect(parseFamilyFile('{"hello":1}').ok).toBe(false);
@@ -144,7 +144,7 @@ describe('validation and import', () => {
   });
 
   it('stores and clears label overrides', () => {
-    const r = ok(setLabelOverride(sampleFile(), 'father', { kana: 'パパ', kanji: '' }));
+    const r = ok(setLabelOverride(largeSampleFile(), 'father', { kana: 'パパ', kanji: '' }));
     expect(r.file.settings.labelOverrides.father).toEqual({ kana: 'パパ' });
     const r2 = ok(setLabelOverride(r.file, 'father', undefined));
     expect(r2.file.settings.labelOverrides.father).toBeUndefined();
@@ -154,7 +154,7 @@ describe('validation and import', () => {
 describe('re-linking existing people', () => {
   it('moves a person to another parent union and rejects cycles', async () => {
     const { setParents } = await import('./ops');
-    const f = sampleFile();
+    const f = largeSampleFile();
     const r = ok(setParents(f, 'kenta', 'u_tadashi')); // 健太 becomes 進's sibling
     expect(person(r.file, 'kenta').childOf).toBe('u_tadashi');
     expect(r.file.unions.some((u) => u.id === 'u_susumu')).toBe(false); // now empty -> cleaned up
@@ -167,7 +167,7 @@ describe('re-linking existing people', () => {
 
   it('links two registered people, reusing a single-parent union', async () => {
     const { linkSpouses } = await import('./ops');
-    const f = sampleFile();
+    const f = largeSampleFile();
     const r = ok(linkSpouses(f, 'susumu', 'naomi'));
     expect(r.file.unions.find((u) => u.id === 'u_susumu')!.partners).toEqual(['susumu', 'naomi']); // 健太 gains a mother
     expect(linkSpouses(f, 'kenichi', 'sakura').ok).toBe(false); // kenichi already has two

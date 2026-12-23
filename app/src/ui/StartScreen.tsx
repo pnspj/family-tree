@@ -1,7 +1,7 @@
 import { LogoCards } from './Logo';
 
 // Shown while the family is empty: create the first person, try the sample, or load a JSON file.
-export function StartScreen(props: { onNew: () => void; onSample: () => void; onImport: () => void; onAbout: () => void }) {
+export function StartScreen(props: { onNew: () => void; onSample: () => void; onImport: () => void; onHelp: () => void; onAbout: () => void }) {
   return (
     <div class="start">
       <h1>
@@ -20,9 +20,14 @@ export function StartScreen(props: { onNew: () => void; onSample: () => void; on
         </button>
       </div>
       <p class="hint">データはこのブラウザの中だけに保存されます。</p>
-      <button type="button" class="link-button" onClick={props.onAbout}>
-        このアプリについて
-      </button>
+      <div class="start-links">
+        <button type="button" class="link-button" onClick={props.onHelp}>
+          使い方
+        </button>
+        <button type="button" class="link-button" onClick={props.onAbout}>
+          このアプリについて
+        </button>
+      </div>
     </div>
   );
 }

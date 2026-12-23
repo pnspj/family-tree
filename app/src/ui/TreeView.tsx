@@ -19,8 +19,8 @@ interface Props {
   focusRequest?: { id: string } | null;
 }
 
-const PAD = 40;
-const MIN_READABLE_SCALE = 0.55;
+export const PAD = 40;
+export const MIN_READABLE_SCALE = 0.42;
 
 export function TreeView({ file, prefs, hidden, cardClass, onCardClick, fitRequest, focusRequest }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -28,21 +28,26 @@ export function TreeView({ file, prefs, hidden, cardClass, onCardClick, fitReque
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const model = useTreeModel(file, prefs);
   const { layout, opt } = model;
+  /** Whether the view was moved (by the user or to show a focused card) since it was last fitted. */
+  const moved = useRef(false);
 
   useEffect(() => {
     const svg = svgRef.current!;
     const z = d3zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.1, 3])
       .clickDistance(6)
-      .on('zoom', (e) => gRef.current?.setAttribute('transform', e.transform.toString()));
+      .on('zoom', (e) => {
+        if (e.sourceEvent) moved.current = true;
+        gRef.current?.setAttribute('transform', e.transform.toString());
+      });
     select(svg).call(z).on('dblclick.zoom', null);
     zoomRef.current = z;
   }, []);
 
-  useEffect(() => {
-    const svg = svgRef.current!;
+  const fitView = () => {
+    const svg = svgRef.current; // null when a resize is reported while the screen is closing
     const z = zoomRef.current;
-    if (!z || !layout.width) return;
+    if (!svg || !z || !layout.width) return;
     const { width, height } = svg.getBoundingClientRect();
     const k = Math.min(width / (layout.width + PAD * 2), height / (layout.height + PAD * 2), 1.2);
     const egoCard = layout.cards.find((c) => c.id === file.settings.egoId);
@@ -53,7 +58,20 @@ export function TreeView({ file, prefs, hidden, cardClass, onCardClick, fitReque
       t = zoomIdentity.translate(width / 2 - (egoCard.x + opt.cardW / 2) * kk, height / 2 - (egoCard.y + opt.cardH / 2) * kk).scale(kk);
     }
     select(svg).call(z.transform, t);
-  }, [fitRequest]);
+    moved.current = false;
+  };
+  useEffect(fitView, [fitRequest]);
+
+  // Fit again when the space changes (quiz bar, screen rotation), unless the view was moved.
+  const fitRef = useRef(fitView);
+  fitRef.current = fitView;
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      if (!moved.current) fitRef.current();
+    });
+    observer.observe(svgRef.current!);
+    return () => observer.disconnect();
+  }, []);
 
   /** Focuses a person's card and pans it into view when it is (partly) off screen. */
   const focusCard = (id: string) => {
@@ -70,6 +88,7 @@ export function TreeView({ file, prefs, hidden, cardClass, onCardClick, fitReque
       const dx = view.left + view.width / 2 - (r.left + r.width / 2);
       const dy = view.top + view.height / 2 - (r.top + r.height / 2);
       const t = zoomTransform(svg);
+      moved.current = true;
       select(svg).call(z.transform, zoomIdentity.translate(t.x + dx, t.y + dy).scale(t.k));
     }
   };

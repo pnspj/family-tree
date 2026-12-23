@@ -1,4 +1,4 @@
-// "Hide names / kinship" play in view mode: masked cards are revealed one tap at a time.
+// "Hide names / kinship" play (カードめくり in quiz mode): masked cards are revealed one tap at a time.
 // Pure functions shared by the main screen and the about-page demo.
 import * as ops from '../core/ops';
 import type { FamilyFile, Person } from '../core/types';
@@ -42,7 +42,7 @@ export interface View {
 }
 
 /**
- * A tap on a card in view mode: the first tap reveals a masked card, the next one makes that
+ * A tap on a card in view mode or while turning over cards: the first tap reveals a masked card, the next one makes that
  * person the viewpoint. A new viewpoint changes every kinship label, so they are hidden again.
  */
 export function tapCard(view: View, masks: Masks, id: string): View {

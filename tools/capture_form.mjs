@@ -15,6 +15,10 @@ await ctx.addInitScript((v) => localStorage.setItem('family-tree:consent', JSON.
 const p = await ctx.newPage();
 await p.goto(base);
 await p.getByRole('button', { name: 'サンプルの家族で試す' }).click();
+// The images show the large sample family.
+await p.getByRole('button', { name: 'メニュー' }).click();
+await p.getByRole('button', { name: 'サンプルを開く' }).click();
+await p.getByRole('button', { name: '大きな家族' }).click();
 await p.getByRole('button', { name: 'へんしゅう' }).click();
 await p.locator('[data-person-id="misaki"]').click();
 const modal = p.locator('.modal');

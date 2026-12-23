@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as ops from '../core/ops';
-import { sampleFile } from '../core/sample';
+import { largeSampleFile, sampleFile } from '../core/sample';
 import type { FamilyFile } from '../core/types';
 import { appReducer, initialState, type Action, type AppState } from './appState';
 import { NO_REVEAL } from './masks';
 
 const run = (s: AppState, ...actions: Action[]) => actions.reduce(appReducer, s);
-const withSample = () => run(initialState, { type: 'loaded', file: sampleFile() });
+const withSample = () => run(initialState, { type: 'loaded', file: largeSampleFile() });
 
 describe('appReducer', () => {
   it('creates the first person as a new family and focuses its card', () => {
@@ -64,7 +64,7 @@ describe('appReducer', () => {
   });
 
   it('replacing the family resets dialog, reveals and the view', () => {
-    const s = run(withSample(), { type: 'tapCard', id: 'sho', masks: { name: true, kinship: true } }, { type: 'fitAll' }, { type: 'replace', file: sampleFile() });
+    const s = run(withSample(), { type: 'tapCard', id: 'sho', masks: { name: true, kinship: true } }, { type: 'fitAll' }, { type: 'replace', file: largeSampleFile() });
     expect(s.reveal).toBe(NO_REVEAL);
     expect(s.fit).toEqual({ whole: false });
   });

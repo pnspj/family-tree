@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sampleFile } from '../core/sample';
+import { largeSampleFile } from '../core/sample';
 import type { FamilyData } from '../core/types';
 import { computeLayout, DEFAULT_LAYOUT } from './layout';
 import { inlawRightCase, randomFamily } from './testData';
@@ -57,7 +57,7 @@ function onlyChildOffsets(data: FamilyData) {
 
 describe('layout', () => {
   it('draws an only child straight under the parents when there is room', () => {
-    const offsets = new Map(onlyChildOffsets(sampleFile()).map((o) => [o.id, o.d]));
+    const offsets = new Map(onlyChildOffsets(largeSampleFile()).map((o) => [o.id, o.d]));
     expect(Math.abs(offsets.get('minato')!)).toBeLessThan(0.01); // 湊
     expect(Math.abs(offsets.get('hina')!)).toBeLessThan(0.01); // 陽菜
   });
@@ -89,7 +89,7 @@ describe('layout', () => {
   });
 
   it('draws the sample family without crossings', () => {
-    expect(crossings(sampleFile())).toBe(0);
+    expect(crossings(largeSampleFile())).toBe(0);
   });
 
   it('places everyone once without overlaps on random families', () => {

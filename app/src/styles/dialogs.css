@@ -110,3 +110,9 @@
 .caution a { color: var(--link); font-weight: 700; }
 .adult-note { margin: 0 0 1rem; font-size: 0.9rem; }
 .agree { display: flex; gap: 0.5em; align-items: center; cursor: pointer; font-weight: 700; margin: 0.8rem 0; }
+
+/* ---- sample chooser ---- */
+.sample-warning { margin: 0 0 1rem; line-height: 1.7; }
+.sample-choices { display: flex; flex-direction: column; gap: 0.7rem; }
+.sample-choices button { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.8rem 1rem; border-radius: var(--radius); text-align: left; }
+.sample-choices span { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }

@@ -88,3 +88,14 @@ svg.tree.demo-tree { width: 100%; min-width: 560px; height: auto; cursor: defaul
   .about-intro { grid-template-columns: 1fr; }
   .about-art { max-width: 480px; margin: 0 auto; }
 }
+
+/* ---- help page (ui/Help.tsx), on top of the about page's layout ---- */
+.help { max-width: 720px; }
+.help h1 { margin: 0; font-size: 1.8rem; }
+.help h3 { margin: 1rem 0 0.3rem; font-size: 1.05rem; }
+.help p { margin: 0.4rem 0; line-height: 1.85; }
+.help-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.8rem; }
+.help-fig { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 0.8rem; }
+.help-fig figcaption { font-weight: 700; font-size: 0.95rem; text-align: center; margin-bottom: 0.4rem; }
+.help-fig svg { display: block; width: 100%; max-width: 330px; height: auto; margin: 0 auto; }
+.help p.help-note { padding: 0.6rem 0.9rem; border-radius: 10px; background: var(--accent-soft); font-size: 0.95rem; }
