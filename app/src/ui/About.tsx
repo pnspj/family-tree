@@ -61,7 +61,7 @@ function TrustNote() {
     <p class="about-trust">
       <span>登録・インストール不要。</span>
       <span>
-        データはこのブラウザの中だけに保存されます。
+        データはこのブラウザーの中だけに保存されます。
         <a href="#about-privacy" aria-label="データの守り方の詳細" onClick={go}>
           詳細
         </a>
@@ -309,7 +309,7 @@ function PrivacyFigure() {
   return (
     <figure class="about-fig about-fig-wide">
       <svg viewBox="0 0 560 190" role="img" aria-labelledby="fig-priv-t" class="fig-wide">
-        <title id="fig-priv-t">サーバーはアプリのプログラムを届けるだけで、家系図のデータは端末のブラウザの中だけに保存される図</title>
+        <title id="fig-priv-t">サーバーはアプリのプログラムを届けるだけで、家系図のデータは端末のブラウザーの中だけに保存される図</title>
         <defs>
           <marker id="about-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" class="fig-ah" />
@@ -328,7 +328,7 @@ function PrivacyFigure() {
         </text>
         <rect x="368" y="56" width="164" height="102" rx="10" class="fig-browser" />
         <text x="450" y="78" text-anchor="middle" class="fig-small">
-          ブラウザ
+          ブラウザー
         </text>
         <rect x="384" y="90" width="132" height="52" rx="8" class="fig-data" />
         <text x="450" y="113" text-anchor="middle" class="fig-text">
@@ -351,7 +351,7 @@ function PrivacyFigure() {
         </g>
       </svg>
       <svg viewBox="0 0 300 330" role="img" aria-labelledby="fig-priv-t2" class="fig-narrow">
-        <title id="fig-priv-t2">サーバーはアプリのプログラムを届けるだけで、家系図のデータは端末のブラウザの中だけに保存される図</title>
+        <title id="fig-priv-t2">サーバーはアプリのプログラムを届けるだけで、家系図のデータは端末のブラウザーの中だけに保存される図</title>
         <defs>
           <marker id="about-ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" class="fig-ah" />
@@ -385,7 +385,7 @@ function PrivacyFigure() {
         </text>
         <rect x="48" y="214" width="204" height="98" rx="10" class="fig-browser" />
         <text x="150" y="234" text-anchor="middle" class="fig-small">
-          ブラウザ
+          ブラウザー
         </text>
         <rect x="74" y="244" width="152" height="56" rx="8" class="fig-data" />
         <text x="150" y="268" text-anchor="middle" class="fig-text">
