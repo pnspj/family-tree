@@ -19,6 +19,8 @@ export interface AppState {
 
 export type Action =
   | { type: 'loaded'; file: FamilyFile | null }
+  /** The terms were agreed to: a stored family with people wins over the trial, which otherwise goes on. */
+  | { type: 'consented'; stored: FamilyFile | undefined }
   /** Swap in another family (sample, import, start over). */
   | { type: 'replace'; file: FamilyFile }
   /**
@@ -62,6 +64,8 @@ export function appReducer(s: AppState, a: Action): AppState {
   switch (a.type) {
     case 'loaded':
       return { ...s, file: a.file };
+    case 'consented':
+      return a.stored?.persons.length ? appReducer(s, { type: 'replace', file: a.stored }) : { ...s, file: s.file ?? a.stored ?? null };
     case 'replace':
       return { ...s, file: a.file, dialog: null, reveal: NO_REVEAL, fit: { whole: false } };
     case 'edit': {

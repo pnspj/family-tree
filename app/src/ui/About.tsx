@@ -1,5 +1,5 @@
 // "About this app" page: concept and features, with a live demo of the kinship view.
-// Shown before consent (with the consent card at the bottom) and from the menu afterwards.
+// Opens a first visit (until "はじめる") and is reached from the menu afterwards.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { demoFile } from '../core/sample';
@@ -116,9 +116,9 @@ function StageNav() {
 }
 
 export function AboutPage(props: {
-  /** Top call to action (e.g. "はじめる" jumping to the consent card, or "かけいずに戻る"). */
+  /** Top call to action (e.g. "はじめる" or "かけいずに戻る"). */
   action: ComponentChildren;
-  /** Bottom part: the consent card, or a back button. */
+  /** Bottom part: the same action again, at the end of the page. */
   footer: ComponentChildren;
 }) {
   useEffect(() => window.scrollTo(0, 0), []);

@@ -8,7 +8,7 @@ const base = process.argv[2] ?? 'http://localhost:5200/';
 const out = new URL('../app/src/assets/person-form.png', import.meta.url).pathname;
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 1000, height: 1400 }, deviceScaleFactor: 2 });
-// Skip the consent screen in this throwaway browser profile (sample data only).
+// Skip the about page and the consent in this throwaway browser profile (sample data only).
 const legal = readFileSync(new URL('../app/src/legal.ts', import.meta.url), 'utf8');
 const version = legal.match(/TERMS_VERSION = '([^']+)'/)[1];
 await ctx.addInitScript((v) => localStorage.setItem('family-tree:consent', JSON.stringify({ version: v, at: '' })), version);

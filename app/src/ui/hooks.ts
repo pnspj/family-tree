@@ -4,7 +4,10 @@ import type { FamilyFile } from '../core/types';
 import { loadPrefs, savePrefs, type ViewPrefs } from '../prefs';
 import { loadFile, saveFile } from '../storage';
 
-/** Loads the stored family once `enabled`, then saves every change (debounced). */
+/**
+ * While `enabled`, saves every change (debounced). Loads the stored family on start when already
+ * enabled; when it becomes enabled later (on consent), the caller loads.
+ */
 export function useStoredFile(
   file: FamilyFile | null | undefined,
   enabled: boolean,
@@ -13,20 +16,20 @@ export function useStoredFile(
 ) {
   useEffect(() => {
     if (enabled) loadFile().then((f) => onLoaded(f ?? null));
-  }, [enabled]);
+  }, []);
   useEffect(() => {
-    if (!file) return;
+    if (!file || !enabled) return;
     const t = setTimeout(() => saveFile(file).catch(onSaveError), 400);
     return () => clearTimeout(t);
-  }, [file]);
+  }, [file, enabled]);
 }
 
-/** View preferences; every change is remembered right away. */
-export function usePrefs(): [ViewPrefs, (patch: Partial<ViewPrefs>) => void] {
+/** View preferences; while `remember`, every change is stored right away. */
+export function usePrefs(remember: boolean): [ViewPrefs, (patch: Partial<ViewPrefs>) => void] {
   const [prefs, setPrefs] = useState(loadPrefs);
   const update = (patch: Partial<ViewPrefs>) => {
     const next = { ...prefs, ...patch };
-    savePrefs(next);
+    if (remember) savePrefs(next);
     setPrefs(next);
   };
   return [prefs, update];
