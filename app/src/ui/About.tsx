@@ -128,8 +128,17 @@ export function AboutPage(props: {
         <h1>
           <LogoCards />
         </h1>
-        <p class="about-catch">さわってわかる、家族のつながり</p>
-        <p class="about-lead">お子さまが家族や親戚の関係を学べる、インタラクティブな家系図です。</p>
+        <p class="about-catch">
+          <span>さわってわかる、</span>
+          <span>家族のつながり</span>
+        </p>
+        <p class="about-lead">
+          <span>お子さまが</span>
+          <span>家族や親戚の</span>
+          <span>関係を学べる、</span>
+          <span>インタラクティブな</span>
+          <span>家系図です。</span>
+        </p>
         <TrustNote />
         <div class="about-action">{props.action}</div>
       </header>
