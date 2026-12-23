@@ -13,12 +13,14 @@ import { Toast } from './ui/controls';
 import { ExportDialog, ImportDialog } from './ui/DataDialogs';
 import { useHashPage, usePrefs, useStoredFile } from './ui/hooks';
 import { LabelSettings } from './ui/LabelSettings';
-import { MainScreen, type Mode } from './ui/MainScreen';
+import { HelpPage } from './ui/Help';
+import { MainScreen, type Mode, type QuizStyle } from './ui/MainScreen';
 import { masksFor } from './ui/masks';
 import { Modal } from './ui/Modal';
 import { PersonDialog, type DialogState } from './ui/PersonDialog';
 import { PrintDialog } from './ui/Print';
 import { useQuiz } from './ui/Quiz';
+import { SampleDialog } from './ui/SampleDialog';
 import { StartScreen } from './ui/StartScreen';
 
 /** Modal dialogs other than the person dialog; at most one is open. */
@@ -36,15 +38,17 @@ export function App() {
   // Nothing touches storage before it.
   const [consented, setConsented] = useState(hasCurrentConsent);
   const about = useHashPage('about');
+  const help = useHashPage('help');
   const [prefs, updatePrefs] = usePrefs();
   const [state, dispatch] = useReducer(appReducer, initialState);
   const [mode, setMode] = useState<Mode>('view');
+  const [quizStyle, setQuizStyle] = useState<QuizStyle>('ask');
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const { file, dialog } = state;
   const notify = (text: string) => dispatch({ type: 'notify', text });
-  const quiz = useQuiz(file ?? EMPTY, prefs, mode === 'quiz' && !!file?.persons.length);
+  const quiz = useQuiz(file ?? EMPTY, prefs, mode === 'quiz' && quizStyle === 'ask' && !!file?.persons.length);
 
   useStoredFile(file, consented, (f) => dispatch({ type: 'loaded', file: f }), () => notify('ブラウザに保存できませんでした'));
 
@@ -59,12 +63,14 @@ export function App() {
         }}
       />
     );
+  const backButton = (onClick: () => void) => (
+    <button type="button" class="primary about-start" onClick={onClick}>
+      かけいずに戻る
+    </button>
+  );
+  if (help.open) return <HelpPage back={backButton(help.close)} />;
   if (about.open) {
-    const back = (
-      <button type="button" class="primary about-start" onClick={about.close}>
-        かけいずに戻る
-      </button>
-    );
+    const back = backButton(about.close);
     return <AboutPage action={back} footer={<div class="about-back">{back}</div>} />;
   }
   if (file === undefined) return <div class="loading">読み込み中…</div>;
@@ -92,6 +98,12 @@ export function App() {
     else setOverlay({ kind: 'importErrors', errors: r.errors });
   };
 
+  /** Turning over cards needs something hidden, so hide the kinship labels when nothing is. */
+  const chooseQuizStyle = (s: QuizStyle) => {
+    if (s === 'flip' && !prefs.maskName && !prefs.maskKinship) updatePrefs(prefs.showKinship ? { maskKinship: true } : { maskName: true });
+    setQuizStyle(s);
+  };
+
   const screen = current.persons.length ? (
     <MainScreen
       file={current}
@@ -99,7 +111,9 @@ export function App() {
       onPrefs={updatePrefs}
       mode={mode}
       onMode={setMode}
-      masks={mode === 'view' ? masksFor(prefs) : null}
+      quizStyle={quizStyle}
+      onQuizStyle={chooseQuizStyle}
+      masks={mode === 'quiz' && quizStyle === 'flip' ? masksFor(prefs) : null}
       reveal={state.reveal}
       quiz={quiz}
       fit={state.fit}
@@ -107,8 +121,8 @@ export function App() {
       dispatch={dispatch}
       menuButton={menuButton}
       onMenuDialog={(kind) => setOverlay({ kind })}
-      onSample={() => guardReplace(() => replace(sampleFile()))}
       onStartOver={() => guardReplace(() => replace(ops.emptyFile()))}
+      onHelp={help.show}
       onAbout={about.show}
     />
   ) : (
@@ -116,6 +130,7 @@ export function App() {
       onNew={() => dispatch({ type: 'openDialog', dialog: { kind: 'add', relation: 'first' } })}
       onSample={() => replace(sampleFile())}
       onImport={() => setOverlay({ kind: 'import' })}
+      onHelp={help.show}
       onAbout={about.show}
     />
   );
@@ -157,6 +172,16 @@ export function App() {
           onExportCurrent={() => downloadJson(current)}
           onChooseFile={() => fileInput.current?.click()}
           onClose={closeOverlay}
+        />
+      )}
+      {overlay?.kind === 'sample' && (
+        <SampleDialog
+          replacing={current.persons.length > 0}
+          onOpen={(f) => {
+            replace(f);
+            closeMenuDialog();
+          }}
+          onClose={closeMenuDialog}
         />
       )}
       {overlay?.kind === 'importErrors' && (

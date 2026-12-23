@@ -1,7 +1,6 @@
 import type { FamilyFile, PartialDate, Person, Union } from './types';
 
-// Fictional sample family (5 generations, remarriage, in-law families,
-// a single known parent, gender "other", deceased people).
+// Fictional sample families.
 const P = (
   id: string,
   fam: string,
@@ -15,7 +14,33 @@ const P = (
 ): Person => ({ id, familyName: fam, givenName: given, familyNameKana: famK, givenNameKana: givenK, gender, birth, childOf, ...extra });
 const U = (id: string, a: string | null, b: string | null, status: Union['status'] = 'current'): Union => ({ id, partners: [a, b], status });
 
+/**
+ * The default sample: seven people in three generations, small enough for the whole
+ * tree to fit a phone screen at a readable size.
+ */
 export function sampleFile(): FamilyFile {
+  return {
+    format: 'family-tree',
+    version: 1,
+    persons: [
+      P('ichiro', '山田', '一郎', 'やまだ', 'いちろう', 'M', { y: 1950, m: 4, d: 3 }),
+      P('kazuko', '山田', '和子', 'やまだ', 'かずこ', 'F', { y: 1952, m: 1, d: 20 }),
+      P('kenichi', '山田', '健一', 'やまだ', 'けんいち', 'M', { y: 1981, m: 9, d: 1 }, 'u_ichiro'),
+      P('misaki', '山田', '美咲', 'やまだ', 'みさき', 'F', { y: 1984, m: 5, d: 5 }, undefined, { birthFamilyName: '鈴木', birthFamilyNameKana: 'すずき' }),
+      P('daisuke', '山田', '大輔', 'やまだ', 'だいすけ', 'M', { y: 1986 }, 'u_ichiro'),
+      P('ren', '山田', '蓮', 'やまだ', 'れん', 'M', { y: 2016, m: 7, d: 7 }, 'u_kenichi'),
+      P('aoi', '山田', '葵', 'やまだ', 'あおい', 'F', { y: 2019, m: 2 }, 'u_kenichi'),
+    ],
+    unions: [U('u_ichiro', 'ichiro', 'kazuko'), U('u_kenichi', 'kenichi', 'misaki')],
+    settings: { egoId: 'ren', labelOverrides: {} },
+  };
+}
+
+/**
+ * The large sample, opened from the menu: 27 people (5 generations, remarriage, in-law families,
+ * a single known parent, gender "other", deceased people).
+ */
+export function largeSampleFile(): FamilyFile {
   return {
     format: 'family-tree',
     version: 1,

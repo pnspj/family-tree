@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { sampleFile } from './sample';
+import { largeSampleFile } from './sample';
 import { createKinship } from './kinship';
 import { KIN_MASTER } from './kinshipMaster';
 import { ageText, compareDates, yearsBetween } from './date';
 import type { FamilyData } from './types';
 
-const sample = sampleFile();
+const sample = largeSampleFile();
 const k = createKinship(sample);
 const label = (ego: string, target: string) => {
   const r = k.resolve(ego, target);

@@ -25,6 +25,10 @@ await p.goto(base);
 // The large logo (ui/Logo.tsx) as drawn on the start screen.
 const logo = await p.locator('.logo-cards').evaluate((el) => el.outerHTML);
 await p.getByRole('button', { name: 'サンプルの家族で試す' }).click();
+// The images show the large sample family.
+await p.getByRole('button', { name: 'メニュー' }).click();
+await p.getByRole('button', { name: 'サンプルを開く' }).click();
+await p.getByRole('button', { name: '大きな家族' }).click();
 await p.getByRole('button', { name: 'ふりがな' }).click();
 await p.waitForTimeout(500);
 const tree = (await p.locator('.stage').screenshot()).toString('base64');

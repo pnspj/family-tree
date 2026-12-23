@@ -1,4 +1,4 @@
-// The tree screen: toolbar (mode, script, masks, viewpoint, menu), a hint line and the tree.
+// The tree screen: toolbar (mode, script, menu), a line with the viewpoint and a hint, and the tree.
 import type { FamilyFile } from '../core/types';
 import type { BoolPref, ViewPrefs } from '../prefs';
 import type { Action } from './appState';
@@ -12,6 +12,8 @@ import { Ruby } from './Ruby';
 import { TreeView } from './TreeView';
 
 export type Mode = 'view' | 'quiz' | 'edit';
+/** Two ways to play in quiz mode: answer questions, or turn over masked cards one by one. */
+export type QuizStyle = 'ask' | 'flip';
 
 const MODES: [Mode, string][] = [
   ['view', 'みる'],
@@ -19,11 +21,17 @@ const MODES: [Mode, string][] = [
   ['edit', 'へんしゅう'],
 ];
 
-function modeHint(mode: Mode, kana: boolean, masking: boolean): string {
+const QUIZ_STYLES: [QuizStyle, string][] = [
+  ['ask', 'もんだい'],
+  ['flip', 'カードめくり'],
+];
+
+function modeHint(mode: Mode, kana: boolean, flipping: boolean, masking: boolean): string {
   if (mode === 'edit') return 'カードを押すと、その人の編集・家族の追加ができます（キーボードでは矢印キーでカードを移動、Enterで開く）';
+  if (masking) return 'だれかな？ カードを おして こたえを みてみよう。もう いちど おすと、その ひとから みた よびかたに かわるよ';
+  if (flipping) return kana ? 'かくすものを えらんでね' : '隠すものを選んでください';
   if (mode === 'quiz')
     return kana ? 'もんだいに こたえてね。きじゅんを かえるときは「みる」で カードを おしてね' : '問題に答えましょう。基準の人を変えるときは「みる」でカードを押します';
-  if (masking) return 'だれかな？ カードを おして こたえを みてみよう。もう いちど おすと、その ひとから みた よびかたに かわるよ';
   return kana ? 'カードを おすと、その ひとから みた よびかたに かわるよ' : 'カードを押すと、その人から見た続柄に切り替わります';
 }
 
@@ -33,7 +41,9 @@ export function MainScreen(props: {
   onPrefs: (patch: Partial<ViewPrefs>) => void;
   mode: Mode;
   onMode: (m: Mode) => void;
-  /** Masks in effect in view mode (null when off). */
+  quizStyle: QuizStyle;
+  onQuizStyle: (s: QuizStyle) => void;
+  /** Masks in effect while turning over cards (null when off). */
   masks: Masks;
   reveal: Reveal;
   quiz: Quiz;
@@ -42,19 +52,21 @@ export function MainScreen(props: {
   dispatch: (a: Action) => void;
   menuButton: { current: HTMLButtonElement | null };
   onMenuDialog: (d: MenuDialog) => void;
-  onSample: () => void;
   onStartOver: () => void;
+  onHelp: () => void;
   onAbout: () => void;
 }) {
   const { file, prefs, mode, masks, reveal, quiz, dispatch } = props;
   const egoId = file.settings.egoId;
   const ego = file.persons.find((p) => p.id === egoId);
   const kana = isKana(prefs);
+  const asking = mode === 'quiz' && props.quizStyle === 'ask';
+  const flipping = mode === 'quiz' && props.quizStyle === 'flip';
   const toggle = (k: BoolPref) => props.onPrefs({ [k]: !prefs[k] });
 
   const onCardClick = (id: string) => {
     if (mode === 'edit') dispatch({ type: 'openDialog', dialog: { kind: 'edit', id } });
-    else if (mode === 'quiz') quiz.answerCard(id);
+    else if (asking) quiz.answerCard(id);
     else dispatch({ type: 'tapCard', id, masks });
   };
 
@@ -70,21 +82,8 @@ export function MainScreen(props: {
           ))}
         </div>
         <ScriptSwitch script={prefs.script} onChange={(script) => props.onPrefs({ script })} />
-        {mode === 'view' && (
-          <MaskControls
-            kana={kana}
-            name={prefs.maskName}
-            kinship={prefs.maskKinship}
-            onToggle={(part) => toggle(part === 'name' ? 'maskName' : 'maskKinship')}
-            left={masks ? countHidden(file.persons, masks, reveal, egoId) : undefined}
-            onRemask={() => dispatch({ type: 'remask' })}
-          />
-        )}
-        <span class="ego">
-          {kana ? 'きじゅん' : '基準'}：<strong>{ego ? <Ruby text={personName(ego, prefs) || '（なまえなし）'} /> : '—'}</strong>
-        </span>
         <span class="spacer" />
-        <button type="button" onClick={() => dispatch({ type: 'fitAll' })}>
+        <button type="button" class="fit-all" onClick={() => dispatch({ type: 'fitAll' })}>
           全体を表示
         </button>
         <AppMenu
@@ -92,19 +91,45 @@ export function MainScreen(props: {
           prefs={prefs}
           onToggle={toggle}
           onDialog={props.onMenuDialog}
-          onSample={props.onSample}
           onStartOver={props.onStartOver}
+          onHelp={props.onHelp}
           onAbout={props.onAbout}
         />
       </header>
-      <p class="mode-hint">{modeHint(mode, kana, !!masks)}</p>
+      <p class="mode-hint">
+        <span class="ego">
+          {kana ? 'きじゅん' : '基準'}：<strong>{ego ? <Ruby text={personName(ego, prefs) || '（なまえなし）'} /> : '—'}</strong>
+        </span>
+        <span>{modeHint(mode, kana, flipping, !!masks)}</span>
+      </p>
       <main class="stage">
-        {mode === 'quiz' && <QuizBar quiz={quiz} script={prefs.script} />}
+        {mode === 'quiz' && (
+          <div class="quiz-styles">
+            <div class="seg" role="group" aria-label="クイズの種類">
+              {QUIZ_STYLES.map(([s, label]) => (
+                <button type="button" key={s} class={props.quizStyle === s ? 'on' : ''} aria-pressed={props.quizStyle === s} onClick={() => props.onQuizStyle(s)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {flipping && (
+              <MaskControls
+                kana={kana}
+                name={prefs.maskName}
+                kinship={prefs.maskKinship}
+                onToggle={(part) => toggle(part === 'name' ? 'maskName' : 'maskKinship')}
+                left={masks ? countHidden(file.persons, masks, reveal, egoId) : undefined}
+                onRemask={() => dispatch({ type: 'remask' })}
+              />
+            )}
+          </div>
+        )}
+        {asking && <QuizBar quiz={quiz} script={prefs.script} />}
         <TreeView
           file={file}
           prefs={prefs}
-          hidden={mode === 'quiz' ? quiz.hidden : (id) => hiddenParts(masks, reveal, egoId, id)}
-          cardClass={mode === 'quiz' ? quiz.cardClass : undefined}
+          hidden={asking ? quiz.hidden : (id) => hiddenParts(masks, reveal, egoId, id)}
+          cardClass={asking ? quiz.cardClass : undefined}
           onCardClick={onCardClick}
           fitRequest={props.fit}
           focusRequest={props.focus}

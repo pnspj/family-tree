@@ -16,7 +16,7 @@ const DISPLAY_SWITCHES: [BoolPref, string][] = [
 ];
 
 /** Dialogs opened from the menu. */
-export type MenuDialog = 'labels' | 'print' | 'export' | 'import';
+export type MenuDialog = 'labels' | 'print' | 'export' | 'import' | 'sample';
 
 /**
  * The menu opens leftward from its button; when the toolbar wraps and the button sits at the
@@ -36,8 +36,8 @@ export function AppMenu(props: {
   prefs: ViewPrefs;
   onToggle: (k: BoolPref) => void;
   onDialog: (d: MenuDialog) => void;
-  onSample: () => void;
   onStartOver: () => void;
+  onHelp: () => void;
   onAbout: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -55,6 +55,10 @@ export function AppMenu(props: {
       {open && (
         // Choosing an item closes the menu; the display switches keep it open.
         <div class="menu" ref={keepOnScreen} onClick={() => setOpen(false)}>
+          <button type="button" onClick={props.onHelp}>
+            使い方
+          </button>
+          <hr />
           <p class="menu-title">表示</p>
           {DISPLAY_SWITCHES.map(([k, label]) => (
             <label key={k} class="menu-check" onClick={(e) => e.stopPropagation()}>
@@ -76,7 +80,7 @@ export function AppMenu(props: {
           <button type="button" onClick={() => props.onDialog('import')}>
             JSONを読み込む…
           </button>
-          <button type="button" onClick={props.onSample}>
+          <button type="button" onClick={() => props.onDialog('sample')}>
             サンプルを開く…
           </button>
           <button type="button" class="danger-text" onClick={props.onStartOver}>

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createKinship } from './kinship';
 import { isCorrectFind, labelKey, makeQuestion, quizCandidates } from './quiz';
-import { sampleFile } from './sample';
+import { largeSampleFile } from './sample';
 
-const file = sampleFile();
+const file = largeSampleFile();
 const kin = createKinship(file);
 const seeded = (seed: number) => () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
 
