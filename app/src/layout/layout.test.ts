@@ -110,3 +110,35 @@ describe('layout', () => {
 
 // Sum of crossings over the random cases above; lower it when the layout improves.
 const BASELINE = 522;
+
+describe('drawing bounds', () => {
+  const pair = (n: string): FamilyData => ({
+    persons: [
+      { id: `${n}1`, gender: 'M', childOf: `u${n}` },
+      { id: `${n}2`, gender: 'F', childOf: `u${n}` },
+    ],
+    unions: [{ id: `u${n}`, partners: [null, null], status: 'current' }],
+  });
+  const a = pair('a');
+  const b = pair('b');
+  /** All y coordinates of the parent-child lines (`Mx,y`, `Vy`). */
+  const lineYs = (d: string) => [...d.matchAll(/(?:M[-\d.]+,|V)([-\d.]+)/g)].map((m) => Number(m[1]));
+
+  it.each([
+    ['one pair of siblings', a],
+    ['siblings married across', {
+      persons: [...a.persons, ...b.persons],
+      unions: [...a.unions, ...b.unions, { id: 'u1', partners: ['a1', 'b1'], status: 'current' }],
+    }],
+  ] as [string, FamilyData][])('keeps the line above first-row siblings without parents inside: %s', (_, data) => {
+    const L = computeLayout(data);
+    const ys = L.descents.flatMap((l) => lineYs(l.d));
+    expect(Math.min(...ys)).toBe(0);
+    expect(Math.min(...L.cards.map((c) => c.y))).toBeGreaterThan(0);
+    expect(L.height).toBe(Math.max(...L.cards.map((c) => c.y)) + DEFAULT_LAYOUT.cardH);
+  });
+
+  it('adds no space above when the first row has no such siblings', () => {
+    expect(Math.min(...computeLayout(largeSampleFile()).cards.map((c) => c.y))).toBe(0);
+  });
+});
