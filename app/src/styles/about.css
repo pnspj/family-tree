@@ -35,6 +35,15 @@
 .demo-bar .quiz { display: flex; }
 .demo-hint { margin: 0.6rem 0 0.2rem; font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
 .demo-hint strong { color: var(--text); }
+.demo-hint-text { display: grid; }
+.demo-hint-text > span { grid-area: 1 / 1; }
+.demo-hint .is-off { visibility: hidden; }
+@media (min-width: 760px) {
+  .demo-hint { display: flex; gap: 1em; }
+  .demo-hint-ego { flex: none; }
+}
+/* Room for the longest count (ぜんぶ わかった！), so the bar does not rewrap while cards are revealed. */
+.demo-bar .quiz-count { min-width: 9em; }
 .demo-swipe { display: none; margin: 0; text-align: center; }
 .demo-scroll { overflow-x: auto; }
 svg.tree.demo-tree { width: 100%; min-width: 560px; height: auto; cursor: default; touch-action: manipulation; }
