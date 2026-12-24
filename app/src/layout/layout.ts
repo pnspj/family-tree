@@ -337,7 +337,34 @@ export function computeLayout(data: FamilyData, opt: LayoutOptions = DEFAULT_LAY
   units.forEach((u) => (u.x -= minX));
 
   // ---- 5. geometry ------------------------------------------------------------
-  const rowTop = (g: number) => g * (cardH + genGap);
+  // Parent-child lines: union drop -> horizontal bus -> each child. Overlapping buses get lanes.
+  const byGen = new Map<number, { u: Union; from: number; to: number; ux?: number }[]>();
+  for (const u of data.unions) {
+    const kids = idx.childrenOf.get(u.id);
+    if (!kids?.length) continue;
+    const ux = unionCenter(u);
+    const xs = kids.map((c) => center(c.id)).concat(ux === undefined ? [] : [ux]);
+    const g = gen.get(kids[0].id)! - 1;
+    byGen.set(g, [...(byGen.get(g) ?? []), { u, from: Math.min(...xs), to: Math.max(...xs), ux }]);
+  }
+  const lanesOf = new Map<number, { lanes: number[]; count: number }>();
+  for (const [g, list] of byGen) {
+    list.sort((a, b) => a.from - b.from);
+    const laneEnds: number[] = [];
+    const lanes = list.map((item) => {
+      let lane = laneEnds.findIndex((end) => end < item.from - 12);
+      if (lane < 0) lane = laneEnds.push(0) - 1;
+      laneEnds[lane] = item.to;
+      return lane;
+    });
+    lanesOf.set(g, { lanes, count: laneEnds.length });
+  }
+  const busOffset = (g: number, i: number) => (lanesOf.get(g)!.lanes[i] - (lanesOf.get(g)!.count - 1) / 2) * 12;
+
+  // Siblings in the first row whose parents aren't in the tree hang from a bus above their cards.
+  // Leave room for it, so that all lines stay inside the drawing (0,0)-(width,height).
+  const topRoom = byGen.has(-1) ? genGap / 2 - Math.min(...byGen.get(-1)!.map((_, i) => busOffset(-1, i))) : 0;
+  const rowTop = (g: number) => topRoom + g * (cardH + genGap);
   const top = (id: string) => rowTop(gen.get(id)!);
   const cards = data.persons.map((p) => ({ id: p.id, x: center(p.id) - cardW / 2, y: top(p.id) }));
 
@@ -352,29 +379,11 @@ export function computeLayout(data: FamilyData, opt: LayoutOptions = DEFAULT_LAY
     marriages.push({ d: `M${x1},${y - 3}H${x2}M${x1},${y + 3}H${x2}`, former: u.status === 'former' });
   }
 
-  // Parent-child lines: union drop -> horizontal bus -> each child. Overlapping buses get lanes.
-  const byGen = new Map<number, { u: Union; from: number; to: number; ux?: number }[]>();
-  for (const u of data.unions) {
-    const kids = idx.childrenOf.get(u.id);
-    if (!kids?.length) continue;
-    const ux = unionCenter(u);
-    const xs = kids.map((c) => center(c.id)).concat(ux === undefined ? [] : [ux]);
-    const g = gen.get(kids[0].id)! - 1;
-    byGen.set(g, [...(byGen.get(g) ?? []), { u, from: Math.min(...xs), to: Math.max(...xs), ux }]);
-  }
   const descents: LayoutResult['descents'] = [];
   for (const [g, list] of byGen) {
-    list.sort((a, b) => a.from - b.from);
-    const laneEnds: number[] = [];
-    const lanes = list.map((item) => {
-      let lane = laneEnds.findIndex((end) => end < item.from - 12);
-      if (lane < 0) lane = laneEnds.push(0) - 1;
-      laneEnds[lane] = item.to;
-      return lane;
-    });
     const baseY = rowTop(g) + cardH + genGap / 2;
     list.forEach((item, i) => {
-      const busY = baseY + (lanes[i] - (laneEnds.length - 1) / 2) * 12;
+      const busY = baseY + busOffset(g, i);
       const partners = item.u.partners.filter((p): p is string => !!p);
       let d = '';
       if (item.ux !== undefined) {
