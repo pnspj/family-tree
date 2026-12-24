@@ -12,13 +12,13 @@ const label = (ego: string, target: string) => {
   return r ? `${r.kanji}/${r.kana}` : undefined;
 };
 
-describe('kinship from 蓮 (ren, 2016, M)', () => {
+describe('kinship from 蓮 (ren, 2019, M)', () => {
   it.each([
     ['ren', '本人/じぶん'],
     ['kenichi', '父/おとうさん'],
     ['misaki', '母/おかあさん'],
     ['takuya', '兄/おにいさん'], // half brother (former union)
-    ['aoi', '妹/いもうと'],
+    ['aoi', '姉/おねえさん'],
     ['shigeru', '祖父/おじいさん'],
     ['hiroshi', '祖父/おじいさん'],
     ['ichiro', '曾祖父/ひいおじいさん'],
