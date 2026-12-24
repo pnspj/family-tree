@@ -277,16 +277,22 @@ function KinshipDemo() {
         />
       </div>
       <p class="demo-hint" aria-live="polite">
-        {kana ? 'きじゅん' : '基準'}：<strong>{ego ? <Ruby text={personName(ego, prefs)} /> : '—'}</strong>
-        <span>
-          {masks
-            ? '　カードを押すと答えが出ます。もう一度押すと、その人から見た続柄に切り替わります。'
-            : '　カードを押すと、その人から見た続柄に切り替わります。'}
-          {!masks && egoId === DEMO_EGO && mother && (
-            <>
-              お母さん（<Ruby text={personName(mother, prefs)} />）を押して、2人のおばあちゃんの続柄を見比べてみよう。
-            </>
-          )}
+        <span class="demo-hint-ego">
+          {kana ? 'きじゅん' : '基準'}：<strong>{ego ? <Ruby text={personName(ego, prefs)} /> : '—'}</strong>
+        </span>
+        {/* Both messages are always laid out (the inactive one invisible), so tapping cards never moves the tree. */}
+        <span class="demo-hint-text">
+          <span class={masks ? 'is-off' : undefined}>
+            カードを押すと、その人から見た続柄に切り替わります。
+            {mother && (
+              <span class={egoId === DEMO_EGO ? undefined : 'is-off'}>
+                お母さん（<Ruby text={personName(mother, prefs)} />）を押して、2人のおばあちゃんの続柄を見比べてみよう。
+              </span>
+            )}
+          </span>
+          <span class={masks ? undefined : 'is-off'}>
+            カードを押すと答えが出ます。もう一度押すと、その人から見た続柄に切り替わります。
+          </span>
         </span>
       </p>
       <p class="demo-swipe hint">← 左右にスクロールできます →</p>
