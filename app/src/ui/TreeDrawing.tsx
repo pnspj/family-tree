@@ -28,15 +28,15 @@ export function useTreeModel(file: FamilyFile, prefs: ViewPrefs): TreeModel {
     () => new Map(file.persons.map((p) => [p.id, fitName(personNameParts(p, prefs))])),
     [file.persons, prefs.script, prefs.preferNickname],
   );
-  const twoLineNames = [...nameFits.values()].some((f) => f.lines.length > 1);
+  const extraLines = Math.max(0, ...[...nameFits.values()].map((f) => f.lines.length - 1));
   const birthNames = prefs.showBirthName && file.persons.some((p) => p.birthFamilyName || p.birthFamilyNameKana);
   const opt = useMemo(() => {
     const furigana = prefs.script === 'furigana';
     let cardH = furigana ? 100 : DEFAULT_LAYOUT.cardH;
-    if (twoLineNames) cardH += furigana ? 26 : 18; // one more name line
+    cardH += extraLines * (furigana ? 26 : 18); // one more name line
     if (birthNames) cardH += furigana ? 20 : 14; // 旧姓 line
     return { ...DEFAULT_LAYOUT, cardH };
-  }, [prefs.script, twoLineNames, birthNames]);
+  }, [prefs.script, extraLines, birthNames]);
   const layout = useMemo(() => computeLayout(file, opt), [file.persons, file.unions, opt]);
   const kin = useKinship(file);
   const persons = useMemo(() => new Map(file.persons.map((p) => [p.id, p])), [file.persons]);
@@ -112,7 +112,7 @@ export function TreeContent({ file, prefs, model, hidden, blanks, cardClass, onC
             {hideName ? (
               <span class="name masked">{blanks ? '' : '？？？'}</span>
             ) : (
-              <span class={`name size-${fit.size}`}>
+              <span class="name" style={{ fontSize: `${fit.size}px` }}>
                 {fit.lines.length
                   ? fit.lines.map((line, i) => (
                       <span key={i} class="name-line">

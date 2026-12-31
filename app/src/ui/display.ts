@@ -113,14 +113,20 @@ export const NAME_LINE_UNITS = 8;
 
 export interface NameFit {
   lines: string[];
-  size: 'm' | 's' | 'xs';
+  /** px */
+  size: number;
 }
-
-/** One line when it fits, otherwise family/given on two lines; shrink the font for long lines. */
+const LINE_W = 126;
+/** Safari widens each character of a synthesized bold font by 1px. */
+const sizeFor = (l: string) => Math.min(16, (LINE_W - visibleLength(l)) / Math.max(1, textUnits(l)));
+const MIN_SIZE = 11;
 export function fitName(nameParts: string[]): NameFit {
   const oneLine = nameParts.join(' ');
-  const lines = textUnits(oneLine) <= NAME_LINE_UNITS || nameParts.length < 2 ? [oneLine] : nameParts;
-  const widest = Math.max(0, ...lines.map(textUnits));
-  const size = widest <= NAME_LINE_UNITS ? 'm' : widest <= 9.5 ? 's' : 'xs';
-  return { lines, size };
+  let lines = textUnits(oneLine) <= NAME_LINE_UNITS || nameParts.length < 2 ? [oneLine] : nameParts;
+  lines = lines.flatMap((l) => {
+    if (sizeFor(l) >= MIN_SIZE || l.includes('{')) return [l];
+    const mid = Math.ceil(l.length / 2);
+    return [l.slice(0, mid), l.slice(mid)];
+  });
+  return { lines, size: Math.floor(Math.min(...lines.map(sizeFor)) * 10) / 10 };
 }
