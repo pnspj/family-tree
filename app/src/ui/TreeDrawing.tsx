@@ -7,14 +7,19 @@ import { rubyBase } from '../core/kinshipMaster';
 import type { FamilyFile } from '../core/types';
 import { computeLayout, DEFAULT_LAYOUT, type LayoutOptions, type LayoutResult } from '../layout/layout';
 import type { ViewPrefs } from '../prefs';
-import { birthNameText, fitName, isKana, kinshipText, lifeText, personNameParts, visibleLength, type NameFit } from './display';
+import { birthNameText, fitBirthName, fitName, isKana, kinshipText, lifeText, personNameParts, visibleLength, type TextFit } from './display';
 import { Ruby } from './Ruby';
+
+/** Lines of the person who has the most. */
+const maxLines = (fits: Map<string, TextFit>) => Math.max(0, ...[...fits.values()].map((f) => f.lines.length));
 
 export interface TreeModel {
   layout: LayoutResult;
   opt: LayoutOptions;
   kin: KinshipResolver;
-  nameFits: Map<string, NameFit>;
+  nameFits: Map<string, TextFit>;
+  /** 旧姓 per person; no lines when there is none or it is not shown. */
+  birthNameFits: Map<string, TextFit>;
   persons: Map<string, FamilyFile['persons'][number]>;
 }
 
@@ -28,19 +33,23 @@ export function useTreeModel(file: FamilyFile, prefs: ViewPrefs): TreeModel {
     () => new Map(file.persons.map((p) => [p.id, fitName(personNameParts(p, prefs))])),
     [file.persons, prefs.script, prefs.preferNickname],
   );
-  const twoLineNames = [...nameFits.values()].some((f) => f.lines.length > 1);
-  const birthNames = prefs.showBirthName && file.persons.some((p) => p.birthFamilyName || p.birthFamilyNameKana);
+  const birthNameFits = useMemo(
+    () => new Map(file.persons.map((p) => [p.id, fitBirthName(prefs.showBirthName ? birthNameText(p, prefs.script) : '')])),
+    [file.persons, prefs.script, prefs.showBirthName],
+  );
+  const extraNameLines = Math.max(0, maxLines(nameFits) - 1);
+  const birthNameLines = maxLines(birthNameFits);
   const opt = useMemo(() => {
     const furigana = prefs.script === 'furigana';
     let cardH = furigana ? 100 : DEFAULT_LAYOUT.cardH;
-    if (twoLineNames) cardH += furigana ? 26 : 18; // one more name line
-    if (birthNames) cardH += furigana ? 20 : 14; // 旧姓 line
+    cardH += extraNameLines * (furigana ? 26 : 18);
+    cardH += birthNameLines * (furigana ? 20 : 14);
     return { ...DEFAULT_LAYOUT, cardH };
-  }, [prefs.script, twoLineNames, birthNames]);
+  }, [prefs.script, extraNameLines, birthNameLines]);
   const layout = useMemo(() => computeLayout(file, opt), [file.persons, file.unions, opt]);
   const kin = useKinship(file);
   const persons = useMemo(() => new Map(file.persons.map((p) => [p.id, p])), [file.persons]);
-  return { layout, opt, kin, nameFits, persons };
+  return { layout, opt, kin, nameFits, birthNameFits, persons };
 }
 
 export interface CardHidden {
@@ -64,7 +73,7 @@ interface ContentProps {
 const NONE: CardHidden = { name: false, kinship: false };
 
 export function TreeContent({ file, prefs, model, hidden, blanks, cardClass, onCardClick }: ContentProps) {
-  const { layout, opt, kin, nameFits, persons } = model;
+  const { layout, opt, kin, nameFits, birthNameFits, persons } = model;
   const ego = file.settings.egoId;
   const today = new Date();
   return (
@@ -87,7 +96,7 @@ export function TreeContent({ file, prefs, model, hidden, blanks, cardClass, onC
         const hideKin = prefs.showKinship && h.kinship && (!!kinText || !!blanks);
         const fit = nameFits.get(c.id)!;
         const fullName = rubyBase(fit.lines.join(' '));
-        const birthName = prefs.showBirthName && !hideName ? birthNameText(p, prefs.script) : '';
+        const birthFit = birthNameFits.get(c.id)!;
         const cls = [
           'card',
           fit.lines.length > 1 ? 'two-line-name' : '',
@@ -112,7 +121,7 @@ export function TreeContent({ file, prefs, model, hidden, blanks, cardClass, onC
             {hideName ? (
               <span class="name masked">{blanks ? '' : '？？？'}</span>
             ) : (
-              <span class={`name size-${fit.size}`}>
+              <span class="name" style={{ fontSize: `${fit.size}px` }}>
                 {fit.lines.length
                   ? fit.lines.map((line, i) => (
                       <span key={i} class="name-line">
@@ -122,9 +131,13 @@ export function TreeContent({ file, prefs, model, hidden, blanks, cardClass, onC
                   : '？'}
               </span>
             )}
-            {birthName && (
-              <span class="birth-name">
-                <Ruby text={birthName} />
+            {birthFit.lines.length > 0 && !hideName && (
+              <span class="birth-name" style={{ fontSize: `${birthFit.size}px` }}>
+                {birthFit.lines.map((line, i) => (
+                  <span key={i} class="name-line">
+                    <Ruby text={line} />
+                  </span>
+                ))}
               </span>
             )}
             {prefs.showLife && !hideName && <span class="life">{lifeText(p, today, isKana(prefs))}</span>}
